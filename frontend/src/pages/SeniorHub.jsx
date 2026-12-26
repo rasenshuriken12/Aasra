@@ -3,6 +3,8 @@ import { Clock, MapPin, Calendar as CalendarIcon, AlertTriangle, Coffee, Check, 
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
+import SettingsModal from '../components/SettingsModal';
+import { Settings as SettingsIcon } from 'lucide-react';
 
 const subtleJaliPattern = {
   backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20L0 0h40L20 20zM0 40h40L20 20 0 40z' fill='%23FF7043' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E")`
@@ -21,6 +23,9 @@ const SeniorHub = () => {
   });
   const [showFeedback, setShowFeedback] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [config, setConfig] = useState({ textSize: 'normal', highContrast: false, language: 'english', readMode: false });
+  React.useEffect(() => { const m={normal:'16px',large:'20px',xl:'24px'}; document.documentElement.style.fontSize = config.highContrast ? '24px' : m[config.textSize]; }, [config]);
   const [selectedEmoji, setSelectedEmoji] = useState(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
@@ -339,7 +344,7 @@ const SeniorHub = () => {
     <div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] pb-32 font-inter relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
-      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500"><button onClick={() => navigate('/')}>Home</button><button onClick={() => navigate('/contact-us')}>About Us</button></span><span className="hidden lg:block text-sm font-bold text-gray-500">{profile ? `Welcome back, ${profile.full_name}` : 'Senior Hub'}</span><button className="md:hidden text-2xl leading-none px-2" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Menu">☰</button><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28" />{isMenuOpen && (<div className="fixed top-24 left-4 right-4 z-50 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-6 flex flex-col gap-4 text-center md:hidden"><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/')}>Home</button><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/contact-us')}>About Us</button></div>)}
+      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500"><button onClick={() => navigate('/')}>Home</button><button onClick={() => navigate('/contact-us')}>About Us</button></span><span className="hidden lg:block text-sm font-bold text-gray-500">{profile ? `Welcome back, ${profile.full_name}` : 'Senior Hub'}</span><button onClick={() => setIsSettingsOpen(true)} className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2"><SettingsIcon size={16}/> <span className="hidden sm:inline">Settings</span></button><button className="md:hidden text-2xl leading-none px-2" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Menu">☰</button><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28" />{isMenuOpen && (<div className="fixed top-24 left-4 right-4 z-50 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-6 flex flex-col gap-4 text-center md:hidden"><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/')}>Home</button><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/contact-us')}>About Us</button></div>)}
 
       <div className="max-w-5xl mx-auto p-6 mt-12 relative z-10">
         {/* Wallet Component */}
@@ -571,6 +576,7 @@ const SeniorHub = () => {
         <span className="font-bold text-[10px] uppercase tracking-widest">SOS</span>
       </button>
 
+      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} config={config} setConfig={setConfig} />
       {/* Feedback Modal */}
       <AnimatePresence>
         {showFeedback && (
