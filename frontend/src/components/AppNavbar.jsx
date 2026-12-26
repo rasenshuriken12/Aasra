@@ -20,7 +20,7 @@ export default function AppNavbar(){
     </div>
     <div className="flex items-center gap-1 shrink-0">
      <button title="Settings" onClick={()=>setSettings(true)} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white text-[var(--color-primary-black)]"><Settings size={18}/></button>
-     <button title="Profile" onClick={()=>go('/profile')} className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white flex items-center justify-center"><User size={18}/></button>
+     <button title="Profile" aria-label="Profile" onClick={()=>go('/profile')} className={`h-10 px-3 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider shrink-0 ${pathname==='/profile'?'ring-2 ring-[var(--color-primary-black)] ring-offset-1':''}`}><User size={18}/><span>Profile</span></button>
      <button title="Sign Out" onClick={signOut} className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full"><LogOut size={14}/>Sign Out</button>
      <button title="Menu" onClick={()=>setOpen(!open)} className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center">{open?<X size={22}/>:<Menu size={22}/>}</button>
     </div>

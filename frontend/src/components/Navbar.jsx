@@ -75,12 +75,15 @@ const Navbar = ({ activePage, setActivePage, openSettings }) => {
             </button>
             {user ? (<>
               <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary-black)] hover:text-[var(--color-accent-orange)] px-2"><LayoutDashboard size={14}/> Dashboard</button>
-              <button onClick={() => navigate('/profile')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary-black)] hover:text-[var(--color-accent-orange)] px-2"><User size={14}/> Profile</button>
+              <button title="Profile" aria-label="Profile" onClick={() => navigate('/profile')} className="flex items-center gap-1.5 h-10 px-4 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white text-[11px] font-bold uppercase tracking-wider"><User size={16}/> Profile</button>
               <button onClick={signOut} className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-[10px] font-bold uppercase tracking-widest rounded-full border border-white/10"><LogOut size={14}/> Sign Out</button>
             </>) : (
             <button onClick={() => navigate('/auth')} className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-[10px] font-bold uppercase tracking-widest rounded-full hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all font-instrument border border-white/10">Sign In</button>)}
           </div>
 
+          <div className="flex md:hidden items-center gap-1 shrink-0">
+            {user && <button title="Profile" aria-label="Profile" onClick={() => handleNavClick('/profile')} className="h-10 px-3 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider"><User size={18}/><span>Profile</span></button>}
+          </div>
           <button
             className="md:hidden flex flex-col justify-center items-center w-10 h-10 relative focus:outline-none"
             onClick={() => setIsMenuOpen(!isMenuOpen)}

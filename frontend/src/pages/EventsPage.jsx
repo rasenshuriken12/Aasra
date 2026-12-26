@@ -1,1 +1,13 @@
-import React,{useState} from 'react';import {useNavigate} from 'react-router-dom';export default function P(){const navigate=useNavigate();const [joined,setJoined]=useState([]);const events=[['Morning Yoga','Daily 7 AM • Garden'],['Bhajan Evening','Sunday 5 PM • Community Hall'],['Free Health Camp','Last Saturday • Clinic'],['Story & Chai','Wednesday 4 PM • Library']];return(<div className="min-h-screen p-6 pt-24 max-w-3xl mx-auto"><button onClick={()=>navigate('/senior-hub')} className="font-bold mb-6">← Back</button><h1 className="text-3xl font-black mb-6">🎉 Community Events</h1>{events.map(([t,s])=><div key={t} className="bg-white rounded-2xl p-5 mb-3 flex justify-between items-center border"><div><p className="font-black text-lg">{t}</p><p className="text-gray-500">{s}</p></div><button className="px-5 py-3 bg-black text-white rounded-full font-bold" onClick={()=>setJoined([...joined,t])}>{joined.includes(t)?'Joined ✓':'Join'}</button></div>)}</div>);}
+import React,{useState} from 'react';
+import {CalendarDays,Check} from 'lucide-react';
+import {PageShell,card,btn} from '../components/AppNavbar';
+export default function EventsPage(){
+ const [joined,setJoined]=useState([]);
+ const events=[['Morning Yoga','Daily 7 AM \u2022 Garden'],['Bhajan Evening','Sunday 5 PM \u2022 Community Hall'],['Free Health Camp','Last Saturday \u2022 Clinic'],['Story & Chai','Wednesday 4 PM \u2022 Library']];
+ return(<PageShell title="Events" subtitle="Community events for senior citizens.">
+  {events.map(([t,s])=><div key={t} className={card+" mb-4 flex flex-wrap gap-4 justify-between items-center"}>
+   <div className="flex items-center gap-4"><span className="w-12 h-12 rounded-full bg-orange-100 text-[var(--color-accent-orange)] flex items-center justify-center shrink-0"><CalendarDays size={22}/></span><div><p className="font-black text-lg font-poppins">{t}</p><p className="text-[var(--color-gray-mid)]">{s}</p></div></div>
+   <button className={btn} onClick={()=>setJoined(joined.includes(t)?joined.filter(x=>x!==t):[...joined,t])}>{joined.includes(t)?<span className="flex items-center gap-1"><Check size={14}/>Joined</span>:'Join'}</button>
+  </div>)}
+ </PageShell>);
+}
