@@ -111,7 +111,7 @@ const SeniorHub = () => {
   const handleSOS = async () => {
     alert("SOS ALERT ACTIVATED!\nNotifying your emergency contacts and Aasra support team immediately.");
     if (user) {
-      await supabase.from('sessions').insert({
+      await supabase.from('service_requests').insert({ user_id: user.id, service_type: 'others', description: 'SOS EMERGENCY - immediate help needed', scheduled_at: new Date().toISOString(), location_mode: 'manual', status: 'pending' }); await supabase.from('sessions').insert({
         senior_id: user.id,
         start_time: new Date().toISOString(),
         duration_hours: 1,
@@ -383,7 +383,7 @@ const SeniorHub = () => {
     <div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] pb-32 font-inter relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
-      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:block text-sm font-bold text-gray-500">{profile ? `Welcome back, ${profile.full_name}` : 'Senior Hub'}</span><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28" />
+      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500"><button onClick={() => navigate('/')}>Home</button><button onClick={() => navigate('/contact-us')}>About Us</button></span><span className="hidden lg:block text-sm font-bold text-gray-500">{profile ? `Welcome back, ${profile.full_name}` : 'Senior Hub'}</span><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28" />
 
       <div className="max-w-5xl mx-auto p-6 mt-12 relative z-10">
         {/* Wallet Component */}
