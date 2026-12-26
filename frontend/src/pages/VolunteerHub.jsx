@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Upload, CheckCircle, ShieldCheck, MapPin, Clock, Award, Star, AlertTriangle, Loader2 } from 'lucide-react';
 
 import { supabase } from '../lib/supabase';
+import SettingsModal from '../components/SettingsModal';
+import { Settings as SettingsIcon } from 'lucide-react';
 
 const subtleJaliPattern = {
   backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20L0 0h40L20 20zM0 40h40L20 20 0 40z' fill='%2316A34A' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E")`
@@ -10,6 +12,10 @@ const subtleJaliPattern = {
 
 const VolunteerHub = () => {
   const navigate = useNavigate();
+  const [isMenuOpen,setIsMenuOpen]=useState(false);
+  const [isSettingsOpen,setIsSettingsOpen]=useState(false);
+  const [config,setConfig]=useState({textSize:'normal',highContrast:false,language:'english',readMode:false});
+  useEffect(()=>{const m={normal:'16px',large:'20px',xl:'24px'};document.documentElement.style.fontSize=config.highContrast?'24px':m[config.textSize];},[config]);
   const [verificationStatus, setVerificationStatus] = useState('pending'); // 'pending', 'uploaded', 'verified'
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
@@ -294,20 +300,7 @@ const VolunteerHub = () => {
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
       {/* Volunteer Navbar */}
-      <nav className="bg-white/80 backdrop-blur-md p-4 md:p-6 md:px-12 border-b border-[var(--color-gray-soft)] flex flex-col md:flex-row justify-between items-center gap-4 relative z-20">
-        <div className="flex items-center gap-3 text-center md:text-left">
-          <ShieldCheck size={32} className="text-green-600 hidden md:block" />
-          <div>
-            <h1 className="text-2xl md:text-3xl font-black font-poppins tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-green-600 to-green-500">
-              Volunteer Hub
-            </h1>
-            {profile && <p className="text-sm font-bold text-gray-500 mt-1">Hello, {profile.full_name}</p>}
-          </div>
-        </div>
-        <button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="text-sm font-bold uppercase tracking-widest text-[var(--color-green-600)] hover:text-gray-mid transition-colors px-6 py-2 border border-[var(--color-gray-soft)] rounded-full hover:shadow-sm">
-          Sign Out
-        </button>
-      </nav>
+      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black font-poppins">Aasra</span><span className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500"><button onClick={()=>navigate('/')}>Home</button><button onClick={()=>navigate('/contact-us')}>About Us</button></span><button onClick={()=>setIsSettingsOpen(true)} className="hidden md:flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest"><SettingsIcon size={16}/> Settings</button><button className="md:hidden text-2xl px-2" onClick={()=>setIsMenuOpen(!isMenuOpen)}>☰</button><button onClick={async()=>{await supabase.auth.signOut();navigate('/');}} className="hidden md:block px-8 py-3 bg-black text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28"/>{isMenuOpen&&(<div className="fixed top-24 left-4 right-4 z-50 bg-white/95 rounded-3xl shadow-2xl p-6 flex flex-col gap-4 text-center md:hidden"><button className="text-sm font-bold uppercase tracking-widest" onClick={()=>navigate('/')}>Home</button><button className="text-sm font-bold uppercase tracking-widest" onClick={()=>navigate('/contact-us')}>About Us</button><button className="text-sm font-bold uppercase tracking-widest" onClick={()=>{setIsSettingsOpen(true);setIsMenuOpen(false);}}>Settings</button><button className="w-full py-4 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-full" onClick={async()=>{await supabase.auth.signOut();navigate('/');}}>Sign Out</button></div>)}<SettingsModal isOpen={isSettingsOpen} onClose={()=>setIsSettingsOpen(false)} config={config} setConfig={setConfig}/>
 
       <div className="max-w-5xl mx-auto p-6 mt-12 relative z-10 space-y-12">
 
