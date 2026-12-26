@@ -15,4 +15,5 @@ export default function useRole(){
  },[user?.id,loading]);
  return {role,loading,user};
 }
-export const badgeForHours=h=>h>=100?{name:'Legend of Kindness',next:null}:h>=50?{name:'Aasra Guardian',next:100}:h>=10?{name:'Care Champion',next:50}:{name:'Seva Star',next:10};
+export const BADGES=[{name:'Little Spark',hours:10},{name:'Gentle Soul',hours:60},{name:'Guiding Light',hours:100},{name:'Radiant Spirit',hours:160},{name:'Eternal Star',hours:250}];
+export const badgeForHours=(h=0)=>{const hours=Number(h)||0;const earned=[...BADGES].reverse().find(b=>hours>=b.hours);const next=BADGES.find(b=>hours<b.hours);return{name:earned?earned.name:'On the way to Little Spark',next:next?next.hours:null,nextName:next?next.name:null,progress:next?`${hours} / ${next.hours} hours to ${next.name}`:'Highest badge earned'};};
