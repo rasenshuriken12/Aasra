@@ -4,17 +4,20 @@ import {Settings,User,LogOut,Menu,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import SettingsModal from './SettingsModal';
 import useSettings from '../hooks/useSettings';
-const LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hours','/happy-hours'],['Contacts','/emergency-contacts']];
+import useRole from '../hooks/useRole';
+const SENIOR_LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hours','/happy-hours'],['Contacts','/emergency-contacts']];
+const VOLUNTEER_LINKS=[['Dashboard','/volunteer-hub'],['Sessions','/volunteer-sessions'],['Profile','/profile']];
 export default function AppNavbar(){
  const navigate=useNavigate();const {pathname}=useLocation();
  const [open,setOpen]=useState(false);const [settings,setSettings]=useState(false);
  const [config,setConfig]=useSettings();
+ const {role}=useRole();const LINKS=role==='volunteer'?VOLUNTEER_LINKS:SENIOR_LINKS;
  const go=p=>{navigate(p);setOpen(false);};
  const signOut=async()=>{await supabase.auth.signOut();navigate('/',{replace:true});};
  return(<>
   <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6">
    <div className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full pl-6 pr-3 md:px-8 py-3 flex items-center justify-between gap-4 shadow-lg shadow-[var(--color-primary-black)]/5 whitespace-nowrap">
-    <button onClick={()=>go('/')} className="text-xl md:text-2xl font-black tracking-tight text-[var(--color-primary-black)] font-poppins shrink-0">Aasra</button>
+    <button onClick={()=>go(role==='volunteer'?'/volunteer-hub':'/')} className="text-xl md:text-2xl font-black tracking-tight text-[var(--color-primary-black)] font-poppins shrink-0">Aasra</button>
     <div className="hidden lg:flex items-center gap-7 whitespace-nowrap">
      {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-[11px] font-bold uppercase tracking-[0.18em] whitespace-nowrap py-1 border-b-2 ${(pathname===p||(p==='/happy-hours'&&pathname==='/happy-hearts'))?'text-[var(--color-accent-orange)] border-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)] border-transparent hover:text-[var(--color-primary-black)]'}`}>{t}</button>)}
     </div>
@@ -27,7 +30,7 @@ export default function AppNavbar(){
    </div>
    {open&&<div className="lg:hidden absolute top-full left-4 right-4 mt-3 p-6 bg-white/95 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-2xl flex flex-col gap-4 text-center">
     {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-sm font-bold uppercase tracking-widest ${(pathname===p||(p==='/happy-hours'&&pathname==='/happy-hearts'))?'text-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)]'}`}>{t}</button>)}
-    <button onClick={()=>go('/profile')} className={`text-sm font-bold uppercase tracking-widest ${pathname==='/profile'?'text-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)]'}`}>Profile</button>
+    {role!=='volunteer'&&<button onClick={()=>go('/profile')} className={`text-sm font-bold uppercase tracking-widest ${pathname==='/profile'?'text-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)]'}`}>Profile</button>}
     <button onClick={()=>{setSettings(true);setOpen(false);}} className="text-sm font-bold uppercase tracking-widest">Settings</button>
     <button onClick={signOut} className="w-full py-4 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-full">Sign Out</button>
    </div>}
