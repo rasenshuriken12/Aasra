@@ -23,7 +23,7 @@ export default function VolunteerLeaderboardPage(){
  return(<PageShell title="Leaderboard" subtitle="Volunteers who give their time with love for elders. No earnings, only seva and respect.">
   {myRow&&<section className={`${card} mb-6 !border-green-200 bg-green-50/50 flex flex-col sm:flex-row sm:items-center gap-4 justify-between`}>
    <div><h2 className="text-2xl font-black font-poppins">Your Certificate</h2>
-   <p className="text-gray-600 font-medium mt-1">{myRow.sessions} sessions • {myRow.hours} hours • {badgeForHours(myRow.hours).name}</p></div>
+   <p className="text-gray-600 font-medium mt-1">{myRow.sessions} sessions • {myRow.hours} hours • {badgeForHours(myRow.hours).name} • {badgeForHours(myRow.hours).progress}</p></div>
    <button onClick={()=>downloadCertificate({name:myRow.full_name,hours:myRow.hours,sessions:myRow.sessions,badge:badgeForHours(myRow.hours).name})} className={btn}><span className="inline-flex items-center gap-2"><Download size={16}/> Download Certificate</span></button>
   </section>}
   <section className={card}>
@@ -33,7 +33,7 @@ export default function VolunteerLeaderboardPage(){
      <div className={`w-14 h-14 shrink-0 rounded-full flex items-center justify-center font-black text-xl ${i===0?'bg-green-600 text-white':i<3?'bg-green-100 text-green-800':'bg-gray-100 text-gray-600'}`}>{i+1}</div>
      <div className="flex-1 min-w-0">
       <p className="text-xl font-black font-poppins truncate">{v.full_name||'Aasra Volunteer'}{v.id===me?.id?' (You)':''}</p>
-      <p className="font-bold text-green-700 inline-flex items-center gap-2 mt-1"><Award size={16}/>{badgeForHours(v.hours).name}</p>
+      <p className="font-bold text-green-700 inline-flex items-center gap-2 mt-1"><Award size={16}/>{badgeForHours(v.hours).name} • {badgeForHours(v.hours).progress}</p>
      </div>
      <div className="flex flex-wrap gap-x-5 gap-y-1 font-bold text-gray-600">
       <span className="inline-flex items-center gap-2"><CalendarCheck size={16} className="text-green-600"/>{v.sessions} sessions</span>
