@@ -35,7 +35,7 @@ const SeniorHub = () => {
   const [profile, setProfile] = useState(null);
   const [credits, setCredits] = useState(5);
   const [myBookings,setMyBookings]=useState([]);
-  const [isListening,setIsListening]=useState(false);
+  const [isListening,setIsListening]=useState(false); const recRef=React.useRef(null);
   const [contacts,setContacts]=useState(()=>JSON.parse(localStorage.getItem('aasra-contacts')||'[]'));
   const [meds,setMeds]=useState(()=>JSON.parse(localStorage.getItem('aasra-meds')||'[]'));
   const [isLoading, setIsLoading] = useState(false);
@@ -149,7 +149,7 @@ const SeniorHub = () => {
       });
       alert('Added: '+said);
     };
-    setIsListening(true); rec.start();
+    if(isListening && recRef.current){recRef.current.stop(); setIsListening(false); return;} recRef.current=rec; setIsListening(true); rec.start();
     alert('Listening... speak full sentence, pause when done. Tap Voice Help again to add more — previous text will be kept.');
     setTimeout(()=>{ try{rec.stop();}catch(e){} }, 15000);
   };
@@ -605,12 +605,7 @@ const SeniorHub = () => {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 pb-10 grid md:grid-cols-2 gap-6 relative z-10">
-        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">📅 My Bookings</h3>{myBookings.length?myBookings.slice(0,5).map(b=><div key={b.id} className="py-3 border-b last:border-0"><p className="font-bold capitalize">{b.service_type} — {b.status}</p><p className="text-sm text-gray-500">{b.scheduled_at?new Date(b.scheduled_at).toLocaleString():''} {b.description||''}</p></div>):<p className="text-gray-500">No bookings yet.</p>}</section>
-        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">📞 Emergency Contacts</h3>{contacts.map((c,i)=><div key={i} className="flex justify-between py-2"><span className="font-bold">{c.name}</span><a className="text-orange-600 font-bold" href={`tel:${c.phone}`}>Call {c.phone}</a></div>)}<button className="mt-3 px-5 py-3 bg-black text-white rounded-full text-xs font-bold uppercase" onClick={()=>{const name=prompt('Contact name');const phone=prompt('Phone number');if(name&&phone){const n=[...contacts,{name,phone}];setContacts(n);localStorage.setItem('aasra-contacts',JSON.stringify(n));}}}>Add Contact</button></section>
-        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">💊 Medicine Reminder</h3>{meds.map((m,i)=><div key={i} className="flex justify-between py-2"><span className="font-bold">{m.name} — {m.time}</span><button className="text-green-600 font-bold" onClick={()=>alert('Marked taken ✓')}>Taken</button></div>)}<button className="mt-3 px-5 py-3 bg-black text-white rounded-full text-xs font-bold uppercase" onClick={()=>{const name=prompt('Medicine name');const time=prompt('Time e.g. 9 AM');if(name&&time){const n=[...meds,{name,time}];setMeds(n);localStorage.setItem('aasra-meds',JSON.stringify(n));}}}>Add Medicine</button></section>
-        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">🎉 Community Events</h3>{[['Morning Yoga','Daily 7 AM • Garden'],['Bhajan Evening','Sunday 5 PM • Community Hall'],['Free Health Camp','Last Saturday • Clinic']].map(([t,s])=><div key={t} className="py-3 border-b last:border-0"><p className="font-bold">{t}</p><p className="text-sm text-gray-500">{s}</p></div>)}</section>
-      </div>
+      <div className="max-w-5xl mx-auto px-6 pb-10 relative z-10"><section className="bg-white rounded-3xl p-6 shadow-sm border mb-6"><h3 className="text-xl font-black mb-4">📅 My Bookings</h3>{myBookings.length?myBookings.slice(0,5).map(b=><div key={b.id} className="py-3 border-b last:border-0"><p className="font-bold capitalize">{b.service_type} — {b.status}</p><p className="text-sm text-gray-500">{b.scheduled_at?new Date(b.scheduled_at).toLocaleString():''} {b.description||''}</p></div>):<p className="text-gray-500">No bookings yet.</p>}</section><div className="grid sm:grid-cols-3 gap-4">{[['💊 Medicine Reminder','/medicine'],['🎉 Community Events','/events'],['📞 Emergency Contacts','/emergency-contacts']].map(([t,p])=><button key={p} onClick={()=>navigate(p)} className="bg-white rounded-3xl p-6 shadow-sm border font-black text-lg text-left hover:shadow-md">{t} →</button>)}</div></div>
       <div className="fixed bottom-8 left-8 z-40 flex items-center gap-3"><button onClick={handleVoiceHelp} aria-label="Voice Help" className={`w-16 h-16 rounded-full text-white text-2xl shadow-xl flex items-center justify-center transition-all ${isListening?'bg-red-600 animate-pulse scale-110 ring-8 ring-red-300/50':'bg-black'}`}>{isListening?'■':'🎤'}</button><span className="bg-white/90 px-4 py-2 rounded-full font-bold text-sm shadow">{isListening?'Listening...':'Voice Help'}</span></div>
       {/* SOS Button */}
       <button
