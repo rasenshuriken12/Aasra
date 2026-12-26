@@ -383,17 +383,7 @@ const SeniorHub = () => {
     <div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] pb-32 font-inter relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
-      <nav className="bg-white/80 backdrop-blur-md text-[var(--color-primary-black)] p-4 md:p-6 md:px-12 border-b border-[var(--color-gray-soft)] flex flex-col md:flex-row justify-between items-center gap-4 relative z-20">
-        <div className="text-center md:text-left">
-          <h1 className="text-2xl md:text-3xl font-black font-poppins tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)]">
-            Aasra Senior Hub
-          </h1>
-          {profile && <p className="text-sm font-bold text-gray-500 mt-1">Welcome back, {profile.full_name}</p>}
-        </div>
-        <button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="text-sm font-bold uppercase tracking-widest text-[var(--color-accent-orange)] hover:text-[var(--color-gray-mid)] transition-colors px-6 py-2 border border-[var(--color-gray-soft)] rounded-full hover:shadow-sm">
-          Sign Out
-        </button>
-      </nav>
+      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:block text-sm font-bold text-gray-500">{profile ? `Welcome back, ${profile.full_name}` : 'Senior Hub'}</span><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full">Sign Out</button></div></nav><div className="h-28" />
 
       <div className="max-w-5xl mx-auto p-6 mt-12 relative z-10">
         {/* Wallet Component */}
