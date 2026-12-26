@@ -6,21 +6,21 @@ const SettingsModal = ({ isOpen, onClose, config, setConfig }) => {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[200] flex items-center justify-center p-6 bg-[var(--color-primary-black)]/30 backdrop-blur-sm">
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/40" style={{fontSize:'16px'}}>
           <motion.div 
             initial={{ opacity: 0, scale: 0.95 }} 
             animate={{ opacity: 1, scale: 1 }} 
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-[var(--color-primary-white)] w-full max-w-sm rounded-[2.5rem] shadow-2xl shadow-[var(--color-primary-black)]/10 border border-[var(--color-accent-orange)]/10 flex flex-col max-h-[90vh]"
+            className="bg-white text-black w-full max-w-[360px] rounded-[32px] shadow-2xl shadow-[var(--color-primary-black)]/10 border border-[var(--color-accent-orange)]/10 flex flex-col max-h-[90vh]"
           >
-            <div className="p-8 border-b border-[var(--color-gray-soft)] flex items-center justify-between shrink-0">
+            <div className="p-6 border-b border-[var(--color-gray-soft)] flex items-center justify-between shrink-0">
               <h3 className="text-lg font-bold uppercase tracking-widest text-[var(--color-primary-black)] font-instrument">Settings</h3>
               <button onClick={onClose} className="p-2 hover:bg-[var(--color-gray-soft)] rounded-full transition-colors text-[var(--color-gray-mid)] hover:text-[var(--color-accent-orange)]">
                 <X size={20} />
               </button>
             </div>
             
-            <div className="p-8 space-y-10 pb-12 overflow-y-auto">
+            <div className="p-6 space-y-6 overflow-y-auto">
               <div className="space-y-4">
                 <div className="flex items-center gap-2 text-[9px] font-bold uppercase tracking-widest text-[var(--color-gray-mid)]">
                   <Type size={12} /> Text Size
@@ -50,7 +50,7 @@ const SettingsModal = ({ isOpen, onClose, config, setConfig }) => {
                   className={`w-12 h-7 rounded-full relative transition-colors border ${config.highContrast ? 'bg-[var(--color-accent-orange)] border-[var(--color-accent-orange)]' : 'bg-[var(--color-gray-soft)] border-[var(--color-gray-mid)]/20'}`}
                 >
                   <motion.div 
-                    animate={{ x: config.highContrast ? 20 : 4 }} 
+                    animate={{ x: config.highContrast ? 20 : 2 }} 
                     className={`absolute top-1 w-5 h-5 rounded-full shadow-sm ${config.highContrast ? 'bg-white' : 'bg-[var(--color-gray-mid)]'}`} 
                   />
                 </button>
@@ -68,7 +68,7 @@ const SettingsModal = ({ isOpen, onClose, config, setConfig }) => {
                   className={`w-12 h-7 rounded-full relative transition-colors border ${config.readMode ? 'bg-[var(--color-primary-black)] border-[var(--color-primary-black)]' : 'bg-[var(--color-gray-soft)] border-[var(--color-gray-mid)]/20'}`}
                 >
                   <motion.div 
-                    animate={{ x: config.readMode ? 20 : 4 }} 
+                    animate={{ x: config.readMode ? 20 : 2 }} 
                     className={`absolute top-1 w-5 h-5 rounded-full shadow-sm ${config.readMode ? 'bg-white' : 'bg-[var(--color-gray-mid)]'}`} 
                   />
                 </button>
