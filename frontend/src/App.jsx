@@ -6,9 +6,11 @@ import ProtectedRoute from './components/ProtectedRoute';
 // Hooks
 import { useReadMode } from './hooks/useReadMode';
 import useSettings from './hooks/useSettings';
+import useAuth from './hooks/useAuth';
 
 // Components
 import Navbar from './components/Navbar';
+import AppNavbar from './components/AppNavbar';
 import Footer from './components/Footer';
 import SettingsModal from './components/SettingsModal';
 
@@ -30,6 +32,7 @@ export default function App() {
   const location = useLocation();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [config, setConfig] = useSettings();
+  const { user, loading: authLoading } = useAuth();
 
   // Hook handles TTS functionality when Read Mode is active
   useReadMode(config.readMode);
@@ -48,7 +51,12 @@ export default function App() {
       className={`min-h-screen flex flex-col transition-all duration-300 ${config.highContrast ? 'high-contrast bg-[#000] text-[#ffeb3b] font-inter' : 'bg-[var(--color-primary-white)] text-[var(--color-primary-black)] font-inter'}`}
       style={{ '--base-size': `${baseSize}px` }}
     >
-      {isPublicRoute && <Navbar openSettings={() => setIsSettingsOpen(true)} />}
+      {/* Same common AppNavbar on every page once signed in, Home included.
+          Signed out, public pages keep the public Navbar. While the session
+          restores, render neither so the tabs never flash/swap. */}
+      {isPublicRoute && !authLoading && (user
+        ? <AppNavbar />
+        : <Navbar openSettings={() => setIsSettingsOpen(true)} />)}
 
       <main className={`flex-grow relative ${isPublicRoute ? 'pt-28 md:pt-32' : ''}`}>
         {!config.highContrast && (
