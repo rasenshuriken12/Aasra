@@ -10,7 +10,7 @@ export default function AppNavbar(){
  const [open,setOpen]=useState(false);const [settings,setSettings]=useState(false);
  const [config,setConfig]=useSettings();
  const go=p=>{navigate(p);setOpen(false);};
- const signOut=async()=>{await supabase.auth.signOut();navigate('/');};
+ const signOut=async()=>{await supabase.auth.signOut();navigate('/',{replace:true});};
  return(<>
   <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6">
    <div className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full pl-6 pr-3 md:px-8 py-3 flex items-center justify-between gap-4 shadow-lg shadow-[var(--color-primary-black)]/5 whitespace-nowrap">

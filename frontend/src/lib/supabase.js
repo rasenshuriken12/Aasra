@@ -10,4 +10,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
     console.log('✅ Supabase connection initialized');
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,      // keep login in localStorage across refresh/back/Home
+    autoRefreshToken: true,
+    detectSessionInUrl: true,  // complete Google OAuth redirect
+    storage: typeof window !== 'undefined' ? window.localStorage : undefined,
+  },
+});

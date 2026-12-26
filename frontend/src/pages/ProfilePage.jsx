@@ -29,7 +29,7 @@ export default function ProfilePage(){
   localStorage.setItem('aasra-vault',JSON.stringify(vault));
   const {error}=await supabase.from('profiles').upsert({id:user.id,full_name:form.full_name,phone_number:form.phone_number,role:profile?.role||'senior',location_data:loc});
   setSaving(false);if(error)alert('Could not save: '+error.message);else{setEdit(false);alert('Profile saved successfully.');}};
- const signOut=async()=>{await supabase.auth.signOut();navigate('/');};
+ const signOut=async()=>{await supabase.auth.signOut();navigate('/',{replace:true});};
  const Field=({icon:Icon,t,v})=>(<div className="flex gap-4 py-4 border-b border-gray-100 last:border-0"><div className="w-12 h-12 shrink-0 rounded-2xl bg-orange-50 text-[var(--color-accent-orange)] flex items-center justify-center"><Icon size={22}/></div><div className="min-w-0"><p className="text-xs font-bold uppercase tracking-widest text-gray-400">{t}</p><p className="text-lg font-bold break-words mt-1">{v||'Not added yet'}</p></div></div>);
  return(<PageShell title="My Profile" subtitle="Your details, medical vault and family contacts — all in one place.">
   <section className={`${card} !p-0 overflow-hidden mb-6`}>

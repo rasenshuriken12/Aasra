@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Smartphone, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import useAuth from '../hooks/useAuth';
 
 const subtleJaliPattern = {
   backgroundImage: `url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20L0 0h40L20 20zM0 40h40L20 20 0 40z' fill='%23FF7043' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E")`
@@ -17,6 +18,7 @@ const AuthPage = () => {
   const [otp, setOtp] = useState('');
   const [step, setStep] = useState('phone');
   const [isLoading, setIsLoading] = useState(false);
+  const { user: authUser, loading: authLoading } = useAuth();
 
   // If someone lands directly on /auth without a role, we might want to let them know.
   // But for now, we will default to generic greeting.
@@ -37,14 +39,16 @@ const AuthPage = () => {
     navigate(profile.role === 'volunteer' ? '/volunteer-hub' : '/dashboard', { replace: true });
   };
 
-  // Already signed in (e.g. returning from Google OAuth): route by profile, don't show sign-in again
+  // Already signed in (incl. browser Back to /auth): route by profile once,
+  // never present the sign-in form as if logged out.
+  const routedRef = React.useRef(false);
   useEffect(() => {
-    let alive = true;
-    supabase.auth.getSession().then(({ data }) => { if (alive && data.session?.user) routeAfterAuth(data.session.user); });
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => { if (alive && s?.user) routeAfterAuth(s.user); });
-    return () => { alive = false; subscription.unsubscribe(); };
+    if (authUser && !routedRef.current) { routedRef.current = true; routeAfterAuth(authUser); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [authUser]);
+  if (authLoading || authUser) {
+    return (<div className="min-h-screen flex items-center justify-center"><Loader2 className="animate-spin text-[var(--color-accent-orange)] w-10 h-10" /></div>);
+  }
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
