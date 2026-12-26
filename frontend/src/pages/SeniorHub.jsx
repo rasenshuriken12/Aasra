@@ -422,6 +422,7 @@ const SeniorHub = () => {
                     value={booking.date}
                     onChange={(e) => setBooking({ ...booking, date: e.target.value })}
                     className="w-full pl-10 sm:pl-14 pr-4 sm:pr-6 py-3 sm:py-4 rounded-2xl bg-white border border-[var(--color-gray-soft)] text-sm sm:text-lg font-medium text-[var(--color-primary-black)] outline-none focus:border-[var(--color-accent-orange)] focus:ring-2 focus:ring-[var(--color-accent-orange)]/20 shadow-sm appearance-none cursor-pointer"
+                  />
                 </div>
                 <p className="text-xs text-gray-500 ml-2">Available from today onwards</p>
               </div>
