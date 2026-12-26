@@ -35,6 +35,7 @@ const SeniorHub = () => {
   const [profile, setProfile] = useState(null);
   const [credits, setCredits] = useState(5);
   const [myBookings,setMyBookings]=useState([]);
+  const [isListening,setIsListening]=useState(false);
   const [contacts,setContacts]=useState(()=>JSON.parse(localStorage.getItem('aasra-contacts')||'[]'));
   const [meds,setMeds]=useState(()=>JSON.parse(localStorage.getItem('aasra-meds')||'[]'));
   const [isLoading, setIsLoading] = useState(false);
@@ -131,7 +132,7 @@ const SeniorHub = () => {
       for (let i=e.resultIndex;i<e.results.length;i++) if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
     };
     rec.onerror = () => {};
-    rec.onend = () => {
+    rec.onend = () => { setIsListening(false);
       const said = finalText.trim().toLowerCase(); if (!said) return;
       const helpMap = [['medicine','medicine'],['dawai','medicine'],['doctor','doctor'],['walk','walking'],['company','companionship'],['saath','companionship'],['phone','tech'],['mobile','tech'],['repair','maintenance'],['event','events']];
       const found = helpMap.find(([k])=>said.includes(k));
@@ -139,16 +140,16 @@ const SeniorHub = () => {
       const num=(s)=>{const m=s.match(/\d+/); if(m) return parseInt(m[0]); for(const k in words) if(s.includes(k)) return words[k]; return null;};
       const durMatch = said.match(/(\d+|one|two|three|four|five|six|ek|do|teen|chaar|paanch)\s*(hours|hour|ghante|ghanta)/);
       const duration = durMatch ? num(durMatch[1]) : null;
-      const timeMatch = said.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(am|pm|baje|o'clock)/) || said.match(/at\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)/);
+      const timeMatches=[...said.matchAll(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(am|pm|baje|o'clock)/g)]; const timeMatch = timeMatches.length?timeMatches[timeMatches.length-1]:said.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(am|pm|baje|o'clock)/) || said.match(/at\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)/);
       const hourMatch = timeMatch ? [timeMatch[0], String(num(timeMatch[1]))] : null;
       setBooking(prev=>{
         const oldDesc = prev.helpRequests[0]?.description || '';
         const merged = oldDesc && !oldDesc.includes(said) ? oldDesc + ' ' + said : said;
-        return { ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('pm')||said.includes('evening')||said.includes('shaam')?'PM':said.includes('am')||said.includes('morning')||said.includes('subah')?'AM':prev.timePeriod, durationValue: duration?String(duration):prev.durationValue, durationUnit:'hours', helpRequests:[{type:found?found[1]:(prev.helpRequests[0]?.type||'others'), description:merged}] };
+        return { ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('pm')||said.includes('evening')||said.includes('shaam')?'PM':said.includes('am')||said.includes('morning')||said.includes('subah')?'AM':prev.timePeriod, durationValue: duration?String(duration):prev.durationValue, durationUnit:'hours', helpRequests:(()=>{const types=[...new Set(helpMap.filter(([k])=>said.includes(k)).map(([,v])=>v))]; return types.length?types.slice(0,5).map(t=>({type:t,description:merged})):[{type:prev.helpRequests[0]?.type||'others',description:merged}];})() };
       });
       alert('Added: '+said);
     };
-    rec.start();
+    setIsListening(true); rec.start();
     alert('Listening... speak full sentence, pause when done. Tap Voice Help again to add more — previous text will be kept.');
     setTimeout(()=>{ try{rec.stop();}catch(e){} }, 15000);
   };
@@ -610,7 +611,7 @@ const SeniorHub = () => {
         <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">💊 Medicine Reminder</h3>{meds.map((m,i)=><div key={i} className="flex justify-between py-2"><span className="font-bold">{m.name} — {m.time}</span><button className="text-green-600 font-bold" onClick={()=>alert('Marked taken ✓')}>Taken</button></div>)}<button className="mt-3 px-5 py-3 bg-black text-white rounded-full text-xs font-bold uppercase" onClick={()=>{const name=prompt('Medicine name');const time=prompt('Time e.g. 9 AM');if(name&&time){const n=[...meds,{name,time}];setMeds(n);localStorage.setItem('aasra-meds',JSON.stringify(n));}}}>Add Medicine</button></section>
         <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">🎉 Community Events</h3>{[['Morning Yoga','Daily 7 AM • Garden'],['Bhajan Evening','Sunday 5 PM • Community Hall'],['Free Health Camp','Last Saturday • Clinic']].map(([t,s])=><div key={t} className="py-3 border-b last:border-0"><p className="font-bold">{t}</p><p className="text-sm text-gray-500">{s}</p></div>)}</section>
       </div>
-      <button onClick={handleVoiceHelp} className="fixed bottom-8 left-8 z-40 px-6 py-4 bg-black text-white rounded-full font-bold shadow-xl">🎤 Voice Help</button>
+      <div className="fixed bottom-8 left-8 z-40 flex items-center gap-3"><button onClick={handleVoiceHelp} aria-label="Voice Help" className={`w-16 h-16 rounded-full text-white text-2xl shadow-xl flex items-center justify-center transition-all ${isListening?'bg-red-600 animate-pulse scale-110 ring-8 ring-red-300/50':'bg-black'}`}>{isListening?'■':'🎤'}</button><span className="bg-white/90 px-4 py-2 rounded-full font-bold text-sm shadow">{isListening?'Listening...':'Voice Help'}</span></div>
       {/* SOS Button */}
       <button
         onClick={handleSOS}
