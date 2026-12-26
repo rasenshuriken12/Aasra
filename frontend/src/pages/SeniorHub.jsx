@@ -66,7 +66,9 @@ const SeniorHub = () => {
           .eq('user_id', user.id)
           .single();
 
-        if (data) setCredits(data.remaining_sessions);
+        const { count } = await supabase.from('service_requests').select('*', { count: 'exact', head: true }).eq('user_id', user.id);
+        const used = Math.min(5, count || 0);
+        setCredits(5 - used);
       }
     };
     fetchUserData();
@@ -328,7 +330,7 @@ const SeniorHub = () => {
 
   const handleFeedbackSubmit = () => {
     if (!selectedEmoji) return;
-    alert(`Feedback saved! You rated the session: ${selectedEmoji}`);
+    setCredits(prev => Math.max(0, prev - 1)); alert(`Feedback saved! You rated the session: ${selectedEmoji}`);
     setShowFeedback(false);
     setSelectedEmoji(null);
   };
@@ -350,7 +352,7 @@ const SeniorHub = () => {
           <div className="flex flex-wrap gap-4">
             {[...Array(totalSessions)].map((_, i) => (
               <div key={i} className={`flex-1 min-w-[60px] h-20 rounded-2xl flex items-center justify-center border-2 transition-all ${i < usedSessions ? 'bg-[var(--color-accent-orange)]/10 border-[var(--color-accent-orange)]/30 text-[var(--color-accent-orange)]' : 'bg-white border-[var(--color-gray-soft)] text-[var(--color-gray-soft)] shadow-sm'}`}>
-                {i < usedSessions ? <Check size={32} strokeWidth={3} /> : <Star size={24} />}
+                {i < usedSessions ? <Star size={32} fill="currentColor" /> : <Star size={24} />}
               </div>
             ))}
           </div>
