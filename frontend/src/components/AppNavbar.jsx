@@ -3,7 +3,7 @@ import {useNavigate,useLocation} from 'react-router-dom';
 import {Settings,User,LogOut,Menu,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import SettingsModal from './SettingsModal';
-const LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hearts','/happy-hearts'],['Contacts','/emergency-contacts']];
+const LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hours','/happy-hours'],['Contacts','/emergency-contacts']];
 export default function AppNavbar({onProfile}){
  const navigate=useNavigate();const {pathname}=useLocation();
  const [open,setOpen]=useState(false);const [settings,setSettings]=useState(false);
@@ -16,7 +16,7 @@ export default function AppNavbar({onProfile}){
    <div className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full pl-6 pr-3 md:px-8 py-3 flex items-center justify-between gap-4 shadow-lg shadow-[var(--color-primary-black)]/5 whitespace-nowrap">
     <button onClick={()=>go('/')} className="text-xl md:text-2xl font-black tracking-tight text-[var(--color-primary-black)] font-poppins shrink-0">Aasra</button>
     <div className="hidden lg:flex items-center gap-7 whitespace-nowrap">
-     {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-[11px] font-bold uppercase tracking-[0.18em] whitespace-nowrap py-1 border-b-2 ${pathname===p?'text-[var(--color-accent-orange)] border-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)] border-transparent hover:text-[var(--color-primary-black)]'}`}>{t}</button>)}
+     {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-[11px] font-bold uppercase tracking-[0.18em] whitespace-nowrap py-1 border-b-2 ${(pathname===p||(p==='/happy-hours'&&pathname==='/happy-hearts'))?'text-[var(--color-accent-orange)] border-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)] border-transparent hover:text-[var(--color-primary-black)]'}`}>{t}</button>)}
     </div>
     <div className="flex items-center gap-1 shrink-0">
      <button title="Settings" onClick={()=>setSettings(true)} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white text-[var(--color-primary-black)]"><Settings size={18}/></button>
@@ -26,7 +26,7 @@ export default function AppNavbar({onProfile}){
     </div>
    </div>
    {open&&<div className="lg:hidden absolute top-full left-4 right-4 mt-3 p-6 bg-white/95 backdrop-blur-xl border border-white/40 rounded-[2rem] shadow-2xl flex flex-col gap-4 text-center">
-    {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-sm font-bold uppercase tracking-widest ${pathname===p?'text-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)]'}`}>{t}</button>)}
+    {LINKS.map(([t,p])=><button key={p} onClick={()=>go(p)} className={`text-sm font-bold uppercase tracking-widest ${(pathname===p||(p==='/happy-hours'&&pathname==='/happy-hearts'))?'text-[var(--color-accent-orange)]':'text-[var(--color-gray-mid)]'}`}>{t}</button>)}
     <button onClick={()=>{setSettings(true);setOpen(false);}} className="text-sm font-bold uppercase tracking-widest">Settings</button>
     <button onClick={signOut} className="w-full py-4 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-xs font-bold uppercase tracking-[0.2em] rounded-full">Sign Out</button>
    </div>}
