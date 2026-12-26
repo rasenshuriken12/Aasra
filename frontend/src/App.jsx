@@ -21,6 +21,8 @@ import VolunteerHub from './pages/VolunteerHub';
 import MedicinePage from './pages/MedicinePage';
 import EventsPage from './pages/EventsPage';
 import EmergencyContactsPage from './pages/EmergencyContactsPage';
+import DashboardPage from './pages/DashboardPage';
+import HappyHeartsPage from './pages/HappyHeartsPage';
 
 export default function App() {
   const location = useLocation();
@@ -71,7 +73,7 @@ export default function App() {
             <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
             <Route path="/contact-us" element={<ContactPage />} />
             <Route path="/senior-hub" element={<ProtectedRoute><SeniorHub /></ProtectedRoute>} />
-            <Route path="/medicine" element={<ProtectedRoute><MedicinePage /></ProtectedRoute>} /><Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} /><Route path="/emergency-contacts" element={<ProtectedRoute><EmergencyContactsPage /></ProtectedRoute>} /><Route path="/volunteer-hub" element={<ProtectedRoute><VolunteerHub /></ProtectedRoute>} />
+            <Route path="/medicine" element={<ProtectedRoute><MedicinePage /></ProtectedRoute>} /><Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} /><Route path="/emergency-contacts" element={<ProtectedRoute><EmergencyContactsPage /></ProtectedRoute>} /><Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} /><Route path="/happy-hearts" element={<ProtectedRoute><HappyHeartsPage /></ProtectedRoute>} /><Route path="/volunteer-hub" element={<ProtectedRoute><VolunteerHub /></ProtectedRoute>} />
           </Routes>
         </AnimatePresence>
       </main>
