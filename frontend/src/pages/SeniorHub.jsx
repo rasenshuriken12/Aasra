@@ -135,11 +135,16 @@ const SeniorHub = () => {
       const said = finalText.trim().toLowerCase(); if (!said) return;
       const helpMap = [['medicine','medicine'],['dawai','medicine'],['doctor','doctor'],['walk','walking'],['company','companionship'],['saath','companionship'],['phone','tech'],['mobile','tech'],['repair','maintenance'],['event','events']];
       const found = helpMap.find(([k])=>said.includes(k));
-      const hourMatch = said.match(/(\d{1,2})/);
+      const words={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,ek:1,do:2,teen:3,chaar:4,paanch:5};
+      const num=(s)=>{const m=s.match(/\d+/); if(m) return parseInt(m[0]); for(const k in words) if(s.includes(k)) return words[k]; return null;};
+      const durMatch = said.match(/(\d+|one|two|three|four|five|six|ek|do|teen|chaar|paanch)\s*(hours|hour|ghante|ghanta)/);
+      const duration = durMatch ? num(durMatch[1]) : null;
+      const timeMatch = said.match(/(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(am|pm|baje|o'clock)/) || said.match(/at\s*(\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)/);
+      const hourMatch = timeMatch ? [timeMatch[0], String(num(timeMatch[1]))] : null;
       setBooking(prev=>{
         const oldDesc = prev.helpRequests[0]?.description || '';
         const merged = oldDesc && !oldDesc.includes(said) ? oldDesc + ' ' + said : said;
-        return { ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('evening')||said.includes('shaam')||said.includes('pm')?'PM':prev.timePeriod, helpRequests:[{type:found?found[1]:(prev.helpRequests[0]?.type||'others'), description:merged}] };
+        return { ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('pm')||said.includes('evening')||said.includes('shaam')?'PM':said.includes('am')||said.includes('morning')||said.includes('subah')?'AM':prev.timePeriod, durationValue: duration?String(duration):prev.durationValue, durationUnit:'hours', helpRequests:[{type:found?found[1]:(prev.helpRequests[0]?.type||'others'), description:merged}] };
       });
       alert('Added: '+said);
     };
