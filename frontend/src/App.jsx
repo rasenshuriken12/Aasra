@@ -28,6 +28,7 @@ import DashboardPage from './pages/DashboardPage';
 import HappyHeartsPage from './pages/HappyHeartsPage';
 import ProfilePage from './pages/ProfilePage';
 import VolunteerSessionsPage from './pages/VolunteerSessionsPage';
+import VolunteerLeaderboardPage from './pages/VolunteerLeaderboardPage';
 
 export default function App() {
   const location = useLocation();
@@ -71,7 +72,7 @@ export default function App() {
             <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
             <Route path="/contact-us" element={<ContactPage />} />
             <Route path="/senior-hub" element={<ProtectedRoute><SeniorHub /></ProtectedRoute>} />
-            <Route path="/medicine" element={<ProtectedRoute><MedicinePage /></ProtectedRoute>} /><Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} /><Route path="/emergency-contacts" element={<ProtectedRoute><EmergencyContactsPage /></ProtectedRoute>} /><Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} /><Route path="/happy-hearts" element={<ProtectedRoute><HappyHeartsPage /></ProtectedRoute>} /><Route path="/happy-hours" element={<ProtectedRoute><HappyHeartsPage /></ProtectedRoute>} /><Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} /><Route path="/volunteer-hub" element={<ProtectedRoute><VolunteerHub /></ProtectedRoute>} /><Route path="/volunteer-sessions" element={<ProtectedRoute><VolunteerSessionsPage /></ProtectedRoute>} />
+            <Route path="/medicine" element={<ProtectedRoute><MedicinePage /></ProtectedRoute>} /><Route path="/events" element={<ProtectedRoute><EventsPage /></ProtectedRoute>} /><Route path="/emergency-contacts" element={<ProtectedRoute><EmergencyContactsPage /></ProtectedRoute>} /><Route path="/dashboard" element={<ProtectedRoute><DashboardPage /></ProtectedRoute>} /><Route path="/happy-hearts" element={<ProtectedRoute><HappyHeartsPage /></ProtectedRoute>} /><Route path="/happy-hours" element={<ProtectedRoute><HappyHeartsPage /></ProtectedRoute>} /><Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>} /><Route path="/volunteer-hub" element={<ProtectedRoute><VolunteerHub /></ProtectedRoute>} /><Route path="/volunteer-sessions" element={<ProtectedRoute><VolunteerSessionsPage /></ProtectedRoute>} /><Route path="/volunteer-leaderboard" element={<ProtectedRoute><VolunteerLeaderboardPage /></ProtectedRoute>} />
           </Routes>
         </AnimatePresence>
       </main>

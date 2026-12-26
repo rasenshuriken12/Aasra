@@ -6,7 +6,7 @@ import SettingsModal from './SettingsModal';
 import useSettings from '../hooks/useSettings';
 import useRole from '../hooks/useRole';
 const SENIOR_LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hours','/happy-hours'],['Contacts','/emergency-contacts']];
-const VOLUNTEER_LINKS=[['Dashboard','/volunteer-hub'],['Sessions','/volunteer-sessions'],['Profile','/profile']];
+const VOLUNTEER_LINKS=[['Dashboard','/volunteer-hub'],['Sessions','/volunteer-sessions'],['Leaderboard','/volunteer-leaderboard'],['Profile','/profile']];
 export default function AppNavbar(){
  const navigate=useNavigate();const {pathname}=useLocation();
  const [open,setOpen]=useState(false);const [settings,setSettings]=useState(false);
@@ -15,7 +15,7 @@ export default function AppNavbar(){
  const go=p=>{navigate(p);setOpen(false);};
  const signOut=async()=>{await supabase.auth.signOut();navigate('/',{replace:true});};
  return(<>
-  <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6">
+  <nav style={role==='volunteer'?{'--color-accent-orange':'#16A34A','--color-accent-saffron':'#059669'}:undefined} className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6">
    <div className="max-w-6xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full pl-6 pr-3 md:px-8 py-3 flex items-center justify-between gap-4 shadow-lg shadow-[var(--color-primary-black)]/5 whitespace-nowrap">
     <button onClick={()=>go(role==='volunteer'?'/volunteer-hub':'/')} className="text-xl md:text-2xl font-black tracking-tight text-[var(--color-primary-black)] font-poppins shrink-0">Aasra</button>
     <div className="hidden lg:flex items-center gap-7 whitespace-nowrap">
@@ -39,7 +39,8 @@ export default function AppNavbar(){
  </>);
 }
 export function PageShell({title,subtitle,children}){
- return(<div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] font-inter relative overflow-hidden pb-20">
+ const {role}=useRole();
+ return(<div className={`${role==='volunteer'?'volunteer-theme ':''}min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] font-inter relative overflow-hidden pb-20`}>
   <div className="absolute inset-0 pointer-events-none opacity-50" style={{backgroundImage:`url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20L0 0h40L20 20zM0 40h40L20 20 0 40z' fill='%23FF7043' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E")`}}/>
   <AppNavbar/>
   <div className="h-32"/>

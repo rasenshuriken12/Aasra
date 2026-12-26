@@ -74,3 +74,6 @@ h6 {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-accent-orange);
 }
+.volunteer-theme{--color-accent-orange:#16A34A;--color-accent-saffron:#059669}
+.volunteer-theme .leaflet-container{font-family:var(--font-inter);z-index:0}
+.aasra-pin{background:transparent;border:none}

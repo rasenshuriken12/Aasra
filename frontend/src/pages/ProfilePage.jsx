@@ -3,7 +3,8 @@ import {useNavigate} from 'react-router-dom';
 import {supabase} from '../lib/supabase';
 import {PageShell,card,btn,btnDark} from '../components/AppNavbar';
 import {badgeForHours} from '../hooks/useRole';
-import {Award,Camera,Phone,Mail,MapPin,User,HeartPulse,Users,Ticket,CalendarCheck,Settings,LogOut,Pencil,Save,X,ShieldCheck,Home,Stethoscope,Pill,Droplet,AlertTriangle,Star} from 'lucide-react';
+import {downloadCertificate,reviewOf} from '../components/VolunteerSessions';
+import {Award,Camera,Download,Phone,Mail,MapPin,User,HeartPulse,Users,Ticket,CalendarCheck,Settings,LogOut,Pencil,Save,X,ShieldCheck,Home,Stethoscope,Pill,Droplet,AlertTriangle,Star} from 'lucide-react';
 const input="w-full px-5 py-4 rounded-2xl bg-gray-50 border border-gray-200 focus:border-[var(--color-accent-orange)] outline-none text-lg";
 const label="text-xs font-bold uppercase tracking-widest text-gray-500 block mb-2";
 export default function ProfilePage(){
@@ -12,7 +13,7 @@ export default function ProfilePage(){
  const [photo,setPhoto]=useState(()=>localStorage.getItem('aasra-profile-photo')||'');
  const [vault,setVault]=useState(()=>{try{return JSON.parse(localStorage.getItem('aasra-vault')||'{}')}catch{return{}}});
  const [form,setForm]=useState({full_name:'',age:'',phone_number:'',email:'',address:'',live_alone:false,health_issues:'',additional_info:'',occupation:''});
- const [credits,setCredits]=useState(null);const [bookings,setBookings]=useState(0);const [contacts,setContacts]=useState([]);const [volStats,setVolStats]=useState({sessions:0,hours:0});const [skills,setSkills]=useState('');const isVol=profile?.role==='volunteer';
+ const [credits,setCredits]=useState(null);const [bookings,setBookings]=useState(0);const [contacts,setContacts]=useState([]);const [volStats,setVolStats]=useState({sessions:0,hours:0});const [skills,setSkills]=useState('');const [available,setAvailable]=useState(()=>localStorage.getItem('aasra-volunteer-available')!=='off');const [volReviews,setVolReviews]=useState([]);const toggleAvailable=()=>{const v=!available;setAvailable(v);localStorage.setItem('aasra-volunteer-available',v?'on':'off');};const isVol=profile?.role==='volunteer';
  useEffect(()=>{(async()=>{
   const {data:{user}}=await supabase.auth.getUser();if(!user){navigate('/auth');return;}setUser(user);
   const {data:p}=await supabase.from('profiles').select('*').eq('id',user.id).single();setProfile(p);
@@ -21,7 +22,7 @@ export default function ProfilePage(){
   if(loc.medical_vault)setVault(v=>({...loc.medical_vault,...v}));
   const localContacts=(()=>{try{return JSON.parse(localStorage.getItem('aasra-contacts')||'[]')}catch{return[]}})();
   setContacts(localContacts.length?localContacts:(loc.emergency_contacts||[]));setSkills(Array.isArray(loc.skills)?loc.skills.join(', '):(loc.skills||''));
-  if(p?.role==='volunteer'){const {data:vs}=await supabase.from('sessions').select('duration_hours,status').eq('volunteer_id',user.id);const done=(vs||[]).filter(x=>x.status==='completed');setVolStats({sessions:done.length,hours:done.reduce((a,x)=>a+(Number(x.duration_hours)||0),0)});}
+  if(p?.role==='volunteer'){const {data:vs}=await supabase.from('sessions').select('duration_hours,status').eq('volunteer_id',user.id);const done=(vs||[]).filter(x=>x.status==='completed');setVolStats({sessions:done.length,hours:done.reduce((a,x)=>a+(Number(x.duration_hours)||0),0)});setVolReviews(done.map(x=>reviewOf(x)).filter(r=>r.text||r.rating));}
   const {data:c}=await supabase.from('credits').select('remaining_sessions').eq('user_id',user.id).single();if(c)setCredits(c.remaining_sessions);
   const {count}=await supabase.from('service_requests').select('*',{count:'exact',head:true}).eq('user_id',user.id);setBookings(count||0);
  })();},[]);
@@ -58,7 +59,7 @@ export default function ProfilePage(){
    <div className={`${card} text-center`}><CalendarCheck className="mx-auto text-[var(--color-accent-orange)]" size={30}/><p className="text-4xl font-black font-poppins mt-2">{volStats.sessions}</p><p className="font-bold text-gray-500 mt-1">Sessions</p></div>
    <div className={`${card} text-center`}><Ticket className="mx-auto text-[var(--color-accent-orange)]" size={30}/><p className="text-4xl font-black font-poppins mt-2">{volStats.hours}</p><p className="font-bold text-gray-500 mt-1">Hours</p></div>
    <div className={`${card} text-center`}><Star className="mx-auto text-[var(--color-accent-orange)]" size={30}/><p className="text-4xl font-black font-poppins mt-2">{profile?.rating_avg?Number(profile.rating_avg).toFixed(1):'-'}</p><p className="font-bold text-gray-500 mt-1">Rating</p></div>
-   <div className={`${card} text-center`}><Award className="mx-auto text-amber-600" size={30}/><p className="text-4xl font-black font-poppins mt-2">{badgeForHours(volStats.hours).name}</p><p className="font-bold text-gray-500 mt-1">Badge</p></div>
+   <div className={`${card} text-center`}><Award className="mx-auto text-amber-600" size={30}/><p className="text-2xl md:text-3xl font-black font-poppins mt-2 leading-tight">{badgeForHours(volStats.hours).name}</p><p className="font-bold text-gray-500 mt-1">Badge</p></div>
   </div>:  <div className="grid md:grid-cols-3 gap-4 mb-6">
    <div className={`${card} text-center`}><Ticket className="mx-auto text-[var(--color-accent-orange)]" size={30}/><p className="text-4xl font-black font-poppins mt-2">{credits??'—'}</p><p className="font-bold text-gray-500 mt-1">Free sessions left</p></div>
    <div className={`${card} text-center`}><CalendarCheck className="mx-auto text-[var(--color-accent-orange)]" size={30}/><p className="text-4xl font-black font-poppins mt-2">{bookings}</p><p className="font-bold text-gray-500 mt-1">Total bookings</p></div>
@@ -89,10 +90,13 @@ export default function ProfilePage(){
     {isVol?<section className={card}>
      <h3 className="text-2xl font-black font-poppins flex items-center gap-3 mb-2"><Award className="text-[var(--color-accent-orange)]"/> Volunteer Details</h3>
      {!edit?<>
-      <Field icon={Award} t="Skills" v={skills}/><Field icon={CalendarCheck} t="Availability" v={localStorage.getItem('aasra-volunteer-available')==='off'?'Off duty':'Available'}/>
+      <Field icon={Award} t="Skills" v={skills}/><div className="flex items-center justify-between gap-4 py-4 border-b border-gray-100"><div><p className="text-xs font-bold uppercase tracking-widest text-gray-400">Availability</p><p className="text-lg font-bold mt-1">{available?'Available for requests':'Off duty'}</p></div><button onClick={toggleAvailable} role="switch" aria-checked={available} className={`w-16 h-9 rounded-full p-1 transition-colors shrink-0 ${available?'bg-green-600':'bg-gray-300'}`}><span className={`block w-7 h-7 rounded-full bg-white shadow transition-transform ${available?'translate-x-7':''}`}/></button></div>
       <Field icon={ShieldCheck} t="ID Verification" v={profile?.location_data?.verification_status||localStorage.getItem('aasra-volunteer-verification')||'pending'}/>
       <Field icon={Star} t="Badge" v={`${badgeForHours(volStats.hours).name} - ${volStats.hours} hours`}/>
      </>:<div className="space-y-5 mt-5"><div><label className={label}>Skills (comma separated)</label><input className={input} placeholder="Companionship, Medicine delivery, Tech help" value={skills} onChange={e=>setSkills(e.target.value)}/></div></div>}
+     <button onClick={()=>downloadCertificate({name:form.full_name,hours:volStats.hours,sessions:volStats.sessions,badge:badgeForHours(volStats.hours).name})} className={`${btn} w-full mt-5`}><span className="inline-flex items-center gap-2"><Download size={16}/> Download Certificate</span></button>
+     <h4 className="text-xl font-black font-poppins mt-7 mb-2">Senior Feedback & Reviews</h4>
+     {volReviews.length?volReviews.map((r,i)=><div key={i} className="py-3 border-b border-gray-100 last:border-0">{r.rating&&<p className="flex gap-1">{[1,2,3,4,5].map(j=><Star key={j} size={16} className={j<=r.rating?'fill-amber-400 text-amber-400':'text-gray-300'}/>)}</p>}<p className="font-medium mt-1">{r.text||'Rated this session.'}</p></div>):<p className="text-gray-500 font-medium">No elder reviews yet.</p>}
     </section>:<section className={card}>
      <h3 className="text-2xl font-black font-poppins flex items-center gap-3 mb-2"><HeartPulse className="text-[var(--color-accent-orange)]"/> Medical Vault</h3>
      <p className="text-gray-500 font-medium mb-4">Shown to your companion and family in an emergency.</p>
@@ -111,7 +115,7 @@ export default function ProfilePage(){
     <section className={card}>
      <h3 className="text-2xl font-black font-poppins flex items-center gap-3 mb-5"><Settings className="text-[var(--color-accent-orange)]"/> Quick Settings</h3>
      <div className="grid sm:grid-cols-2 gap-3">
-      {(isVol?[['Dashboard','/volunteer-hub'],['Sessions','/volunteer-sessions']]:[['Dashboard','/dashboard'],['Medicines','/medicine'],['Contacts','/emergency-contacts'],['Happy Hours','/happy-hours']]).map(([t,p])=><button key={p} onClick={()=>navigate(p)} className="px-5 py-4 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-lg text-left hover:border-orange-300">{t}</button>)}
+      {(isVol?[['Dashboard','/volunteer-hub'],['Sessions','/volunteer-sessions'],['Leaderboard','/volunteer-leaderboard']]:[['Dashboard','/dashboard'],['Medicines','/medicine'],['Contacts','/emergency-contacts'],['Happy Hours','/happy-hours']]).map(([t,p])=><button key={p} onClick={()=>navigate(p)} className="px-5 py-4 rounded-2xl bg-gray-50 border border-gray-200 font-bold text-lg text-left hover:border-orange-300">{t}</button>)}
      </div>
      <p className="text-gray-500 mt-4">Text size, language and high contrast are in the Settings gear in the top bar.</p>
      <button onClick={signOut} className={`${btnDark} w-full mt-6 !py-4`}><span className="inline-flex items-center gap-2"><LogOut size={17}/> Sign Out</span></button>

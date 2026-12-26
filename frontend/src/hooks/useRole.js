@@ -15,4 +15,4 @@ export default function useRole(){
  },[user?.id,loading]);
  return {role,loading,user};
 }
-export const badgeForHours=h=>h>=50?{name:'Gold',next:null}:h>=10?{name:'Silver',next:50}:{name:'Bronze',next:10};
+export const badgeForHours=h=>h>=100?{name:'Legend of Kindness',next:null}:h>=50?{name:'Aasra Guardian',next:100}:h>=10?{name:'Care Champion',next:50}:{name:'Seva Star',next:10};
