@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Smartphone, Loader2 } from 'lucide-react';
+import { Mail, Loader2 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import useAuth from '../hooks/useAuth';
 
@@ -14,9 +14,9 @@ const AuthPage = () => {
   const searchParams = new URLSearchParams(location.search);
   const role = searchParams.get('role') || 'senior'; // default to 'senior' if not explicitly passed
 
-  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
-  const [step, setStep] = useState('phone');
+  const [step, setStep] = useState('email');
   const [isLoading, setIsLoading] = useState(false);
   const { user: authUser, loading: authLoading } = useAuth();
 
@@ -52,37 +52,27 @@ const AuthPage = () => {
 
   const handleSendOTP = async (e) => {
     e.preventDefault();
-    if (phone.length < 10) return;
-
+    if (!email.includes('@')) return;
     setIsLoading(true);
-    const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
-
     try {
       const { error } = await supabase.auth.signInWithOtp({
-        phone: formattedPhone,
-        options: {
-          data: { role } // Try to attach role to metadata
-        }
+        email: email.trim(),
+        options: { shouldCreateUser: true, data: { role } }
       });
       if (error) throw error;
       setStep('otp');
     } catch (error) {
-      console.error('Error sending OTP:', error.message);
-      alert("Note: Supabase SMS provider not configured. Using test mode (OTP: 123456).");
-      setStep('otp');
-    } finally {
-      setIsLoading(false);
-    }
+      console.error('Error sending Email OTP:', error.message);
+      alert(error.message);
+    } finally { setIsLoading(false); }
   };
 
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
     setIsLoading(true);
 
-    const formattedPhone = phone.startsWith('+') ? phone : `+91${phone}`;
-
     try {
-      const { data, error } = await supabase.auth.verifyOtp({ phone: formattedPhone, token: otp, type: 'sms' });
+      const { data, error } = await supabase.auth.verifyOtp({ email: email.trim(), token: otp.trim(), type: 'email' });
       if (error) throw error;
 
       await routeAfterAuth(data.user);
@@ -138,20 +128,16 @@ const AuthPage = () => {
         </p>
 
         <div className="w-full max-w-sm">
-          {step === 'phone' ? (
-            <form onSubmit={handleSendOTP} className="space-y-6">
+          {step === 'email' ? (
+            <form onSubmit={handleSendOTP} className="space-y-6"><p className="text-center text-lg font-medium">Enter your email. We will send a 6-digit Email OTP code.</p>
               <div className="relative">
-                <Smartphone className="absolute left-6 top-1/2 transform -translate-y-1/2 text-[var(--color-gray-mid)]" size={24} />
+                <Mail className="absolute left-6 top-1/2 transform -translate-y-1/2 text-[var(--color-gray-mid)]" size={24} />
                 <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => {
-                    const val = e.target.value.replace(/\D/g, '');
-                    if (val.length <= 10) setPhone(val);
-                  }}
-                  placeholder="Mobile Number"
-                  maxLength={10}
-                  className="w-full pl-16 pr-6 py-5 rounded-2xl text-lg text-[var(--color-primary-black)] font-medium bg-white/80 border border-[var(--color-gray-soft)] outline-none shadow-sm focus:border-[var(--color-accent-orange)] focus:ring-2 focus:ring-[var(--color-accent-orange)]/20 transition-all placeholder:text-[var(--color-gray-mid)]"
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="Email Address"
+                                    className="w-full pl-16 pr-6 py-5 rounded-2xl text-lg text-[var(--color-primary-black)] font-medium bg-white/80 border border-[var(--color-gray-soft)] outline-none shadow-sm focus:border-[var(--color-accent-orange)] focus:ring-2 focus:ring-[var(--color-accent-orange)]/20 transition-all placeholder:text-[var(--color-gray-mid)]"
                   required
                 />
               </div>
@@ -159,11 +145,11 @@ const AuthPage = () => {
                 disabled={isLoading}
                 className="w-full py-4 bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white font-bold uppercase text-[12px] tracking-widest rounded-full hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center disabled:opacity-70 disabled:scale-100"
               >
-                {isLoading ? <Loader2 className="animate-spin w-5 h-5" /> : "Send Code"}
+                {isLoading ? <Loader2 className="animate-spin w-5 h-5" /> : "Send Email OTP"}
               </button>
             </form>
           ) : (
-            <form onSubmit={handleVerifyOTP} className="space-y-6">
+            <form onSubmit={handleVerifyOTP} className="space-y-6"><p className="text-center text-lg font-medium">Enter the Email OTP code sent to {email}</p>
               <input
                 type="text"
                 value={otp}
@@ -179,8 +165,8 @@ const AuthPage = () => {
               >
                 {isLoading ? <Loader2 className="animate-spin w-5 h-5" /> : "Verify Code"}
               </button>
-              <button type="button" onClick={() => setStep('phone')} className="w-full text-center text-[var(--color-gray-mid)] font-medium text-sm hover:text-[var(--color-primary-black)] transition-colors underline pt-2">
-                Back to Phone Number
+              <button type="button" onClick={() => setStep('email')} className="w-full text-center text-[var(--color-gray-mid)] font-medium text-sm hover:text-[var(--color-primary-black)] transition-colors underline pt-2">
+                Back to Email Address
               </button>
             </form>
           )}
