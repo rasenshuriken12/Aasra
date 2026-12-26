@@ -3,7 +3,7 @@ import { Clock, MapPin, Calendar as CalendarIcon, AlertTriangle, Coffee, Check, 
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
-import SettingsModal from '../components/SettingsModal';
+import AppNavbar from '../components/AppNavbar';
 import { Settings as SettingsIcon } from 'lucide-react';
 
 const subtleJaliPattern = {
@@ -281,6 +281,7 @@ const SeniorHub = () => {
   };
 
   const openRazorpayCheckout = async (requestId, amountInPaise, description) => {
+    if (credits > 0) { alert(`Free session ${usedSessions + 1} of 5. No payment needed.`); return { method: 'Free Session', amount: 0 }; }
     const amount = (amountInPaise / 100).toFixed(0);
     const choice = window.prompt(`Demo Payment — ₹${amount}\n${description}\n\nChoose payment option:\n1 = UPI\n2 = Card\n3 = Net Banking\n4 = Cash on Service\n\nEnter 1-4 (demo only, no real payment)`, '1');
     if (!choice) throw new Error('Payment cancelled');
@@ -350,7 +351,7 @@ const SeniorHub = () => {
       const amountInPaise = calculateTotalHours() * 100 * 100;
       const paymentDescription = `Aasra service booking for ${booking.durationValue} ${booking.durationUnit}`;
 
-      alert('✅ Booking requested successfully. Choose a payment option to complete demo payment.');
+      alert(credits > 0 ? 'Booking requested successfully. This is a free session.' : 'Booking requested successfully. Choose a payment option to complete demo payment.');
       await openRazorpayCheckout(requestId, amountInPaise, paymentDescription);
       alert('✅ Payment complete! Your booking is confirmed.');
 
@@ -384,43 +385,7 @@ const SeniorHub = () => {
     <div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] pb-32 font-inter relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
-      <nav className="fixed top-6 left-0 right-0 z-50 px-4 md:px-6"><div className="max-w-4xl mx-auto bg-white/70 backdrop-blur-xl border border-white/40 rounded-full px-6 md:px-10 py-3 flex items-center justify-between shadow-lg"><span className="text-xl md:text-2xl font-black tracking-tight font-poppins">Aasra</span><span className="hidden md:flex gap-8 text-[11px] font-bold uppercase tracking-[0.2em] text-gray-500"><button onClick={() => navigate('/dashboard')}>Dashboard</button><button onClick={() => navigate('/contact-us')}>{L.about}</button><button onClick={() => navigate('/medicine')}>Medicines</button><button onClick={() => navigate('/happy-hearts')}>Happy Hearts</button><button onClick={() => navigate('/emergency-contacts')}>Contacts</button></span><button onClick={()=>setShowProfile(true)} className="w-10 h-10 rounded-full bg-orange-500 text-white font-black">{profile?.full_name?profile.full_name[0]:'👤'}</button><button onClick={() => setIsSettingsOpen(true)} className="hidden md:flex items-center gap-1 text-[10px] font-bold uppercase tracking-widest px-2"><SettingsIcon size={16}/> <span className="hidden sm:inline">Settings</span></button><button className="md:hidden text-2xl leading-none px-2" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Menu">☰</button><button onClick={async () => { await supabase.auth.signOut(); navigate('/'); }} className="px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full hidden md:block">Sign Out</button></div></nav><div className="h-28" />{isMenuOpen && (<div className="fixed top-24 left-4 right-4 z-50 bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl p-6 flex flex-col gap-4 text-center md:hidden"><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/dashboard')}>Dashboard</button><button className="text-sm font-bold uppercase tracking-widest" onClick={() => navigate('/contact-us')}>{L.about}</button><button onClick={() => navigate('/medicine')}>Medicines</button><button onClick={() => navigate('/happy-hearts')}>Happy Hearts</button><button onClick={() => navigate('/emergency-contacts')}>Contacts</button><button className="text-sm font-bold uppercase tracking-widest" onClick={() => { setIsSettingsOpen(true); setIsMenuOpen(false); }}>{L.settings}</button><button className="w-full py-4 bg-black text-white text-xs font-bold uppercase tracking-widest rounded-full" onClick={async () => { await supabase.auth.signOut(); navigate('/'); }}>Sign Out</button></div>)}
-
-      <div className="max-w-5xl mx-auto px-6 pt-2 relative z-10"><h2 className="text-2xl md:text-3xl font-black font-poppins">{L.welcome}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}!` : '!'}</h2><p className="text-sm text-gray-500 mt-1">Namaste 🙏 How can Aasra help you today? Your comfort and safety matter to us.</p></div><div className="max-w-5xl mx-auto p-6 mt-6 relative z-10">
-        {/* Wallet Component */}
-        <div className="bg-white/60 backdrop-blur-3xl rounded-[2.5rem] p-10 shadow-xl shadow-[var(--color-primary-black)]/5 border border-white/50 mb-12">
-          <h2 className="text-2xl font-black mb-2 flex items-center gap-3 text-[var(--color-primary-black)] font-poppins">
-            <Coffee className="text-[var(--color-accent-orange)]" size={28} strokeWidth={2.5} />
-            Session Wallet
-          </h2>
-          <p className="text-sm font-medium text-[var(--color-gray-mid)] mb-8">You have {totalSessions - usedSessions} free sessions remaining this month.</p>
-          <div className="flex flex-wrap gap-4">
-            {[...Array(totalSessions)].map((_, i) => (
-              <div key={i} className={`flex-1 min-w-[60px] h-20 rounded-2xl flex items-center justify-center border-2 transition-all ${i < usedSessions ? 'bg-[var(--color-accent-orange)]/10 border-[var(--color-accent-orange)]/30 text-[var(--color-accent-orange)]' : 'bg-white border-[var(--color-gray-soft)] text-[var(--color-gray-soft)] shadow-sm'}`}>
-                {i < usedSessions ? <Star size={32} fill="currentColor" /> : <Star size={24} />}
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Booking Form */}
-        <div className="bg-white/60 backdrop-blur-3xl rounded-[2.5rem] p-10 shadow-xl shadow-[var(--color-primary-black)]/5 border border-white/50 relative overflow-hidden">
-          <h2 className="text-3xl font-black mb-8 text-[var(--color-primary-black)] font-poppins">{L.request}</h2>
-
-          <form onSubmit={handleBookingSubmit} className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Date Picker */}
-              <div className="space-y-2">
-                <label className="text-sm font-bold uppercase tracking-widest text-[var(--color-gray-mid)] ml-2">Select Date</label>
-                <div className="relative">
-                  <CalendarIcon className="absolute left-3 sm:left-5 top-1/2 transform -translate-y-1/2 text-[var(--color-gray-mid)]" size={18} />
-                  <input
-                    type="date"
-                    required
-                    min={today}
-                    max={maxDate}
-                    value={booking.date}
-                    onChange={(e) => setBooking({ ...booking, date: e.target.value })}
+      <AppNavbar onProfile={()=>setShowProfile(true)}/><div className="h-28"/>
                     className="w-full pl-10 sm:pl-14 pr-4 sm:pr-6 py-3 sm:py-4 rounded-2xl bg-white border border-[var(--color-gray-soft)] text-sm sm:text-lg font-medium text-[var(--color-primary-black)] outline-none focus:border-[var(--color-accent-orange)] focus:ring-2 focus:ring-[var(--color-accent-orange)]/20 shadow-sm appearance-none cursor-pointer"
                   />
                 </div>
@@ -608,7 +573,7 @@ const SeniorHub = () => {
       </div>
 
       <div className="max-w-5xl mx-auto px-6 pb-10 relative z-10"><section className="bg-white rounded-3xl p-6 shadow-sm border mb-6"><h3 className="text-xl font-black mb-4">📅 My Bookings</h3>{myBookings.length?myBookings.slice(0,5).map(b=><div key={b.id} className="py-3 border-b last:border-0"><p className="font-bold capitalize">{b.service_type} — {b.status}</p><p className="text-sm text-gray-500">{b.scheduled_at?new Date(b.scheduled_at).toLocaleString():''} {b.description||''}</p></div>):<p className="text-gray-500">No bookings yet.</p>}</section><div className="grid sm:grid-cols-3 gap-4">{[['💊 Medicine Reminder','/medicine'],['🎉 Community Events','/events'],['📞 Emergency Contacts','/emergency-contacts']].map(([t,p])=><button key={p} onClick={()=>navigate(p)} className="bg-white rounded-3xl p-6 shadow-sm border font-black text-lg text-left hover:shadow-md">{t} →</button>)}</div></div>
-      <div className="fixed bottom-8 left-8 z-40 flex items-center gap-3"><button onClick={handleVoiceHelp} aria-label="Voice Help" className={`w-16 h-16 rounded-full text-white text-2xl shadow-xl flex items-center justify-center transition-all ${isListening?'bg-red-600 animate-pulse scale-110 ring-8 ring-red-300/50':'bg-black'}`}>{isListening?'■':'🎤'}</button><span className="bg-white/90 px-4 py-2 rounded-full font-bold text-sm shadow">{isListening?'Listening...':'Voice Help'}</span></div>
+      <div className="fixed bottom-8 left-8 z-40 flex items-center gap-3"><button onClick={handleVoiceHelp} aria-label="Voice Help" className={`w-16 h-16 rounded-full text-white text-2xl shadow-xl flex items-center justify-center transition-all ${isListening?'bg-red-600 animate-pulse scale-110 ring-8 ring-red-300/50':'bg-black'}`}>{isListening?'■':''}</button><span className="bg-white/90 px-4 py-2 rounded-full font-bold text-sm shadow">{isListening?'Listening...':'Voice Help'}</span></div>
       {/* SOS Button */}
       <button
         onClick={handleSOS}
@@ -618,8 +583,8 @@ const SeniorHub = () => {
         <span className="font-bold text-[10px] uppercase tracking-widest">SOS</span>
       </button>
 
-      <SettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} config={config} setConfig={setConfig} />
-      {showProfile&&(<div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-4"><div className="bg-white rounded-3xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"><div className="flex justify-between"><h3 className="text-xl font-black">👤 My Profile</h3><button onClick={()=>setShowProfile(false)} className="text-2xl">×</button></div><p className="font-bold mt-4">{profile?.full_name||'Senior'}</p><p className="text-gray-500 text-sm">{user?.email||''}</p><h4 className="font-black mt-6 mb-3">🏥 Medical Vault</h4>{[['blood','Blood Group'],['diseases','Diseases'],['allergies','Allergies'],['doctor','Doctor'],['medicines','Regular Medicines']].map(([k,l])=><label key={k} className="block mb-3 text-sm font-bold">{l}<input className="w-full border rounded-xl px-3 py-2 mt-1" value={vault[k]||''} onChange={e=>{const n={...vault,[k]:e.target.value};setVault(n);localStorage.setItem('aasra-vault',JSON.stringify(n));}}/></label>)}</div></div>)}
+      
+      {showProfile&&(<div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-4"><div className="bg-white rounded-3xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"><div className="flex justify-between"><h3 className="text-xl font-black">My Profile</h3><button onClick={()=>setShowProfile(false)} className="text-2xl">×</button></div><p className="font-bold mt-4">{profile?.full_name||'Senior'}</p><p className="text-gray-500 text-sm">{user?.email||''}</p><h4 className="font-black mt-6 mb-3">Medical Vault</h4>{[['blood','Blood Group'],['diseases','Diseases'],['allergies','Allergies'],['doctor','Doctor'],['medicines','Regular Medicines']].map(([k,l])=><label key={k} className="block mb-3 text-sm font-bold">{l}<input className="w-full border rounded-xl px-3 py-2 mt-1" value={vault[k]||''} onChange={e=>{const n={...vault,[k]:e.target.value};setVault(n);localStorage.setItem('aasra-vault',JSON.stringify(n));}}/></label>)}</div></div>)}
       {/* Feedback Modal */}
       <AnimatePresence>
         {showFeedback && (
