@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import { Loader2 } from 'lucide-react';
@@ -6,6 +6,7 @@ import { Loader2 } from 'lucide-react';
 const ProtectedRoute = ({ children }) => {
   const [isAuthenticated, setIsAuthenticated] = useState(null);
   const navigate = useNavigate();
+  const checked = useRef(false);
 
   useEffect(() => {
     let isMounted = true;
@@ -13,6 +14,7 @@ const ProtectedRoute = ({ children }) => {
     const checkAuth = async () => {
       try {
         const { data: { session } } = await supabase.auth.getSession();
+        checked.current = true;
         if (isMounted) {
           setIsAuthenticated(!!session);
           if (!session) {
@@ -30,13 +32,13 @@ const ProtectedRoute = ({ children }) => {
 
     checkAuth();
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (isMounted) {
-        setIsAuthenticated(!!session);
-        if (!session) {
-          navigate('/auth', { replace: true });
-        }
-      }
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!isMounted) return;
+      if (session) { checked.current = true; setIsAuthenticated(true); return; }
+      // Ignore null INITIAL_SESSION while stored session is still restoring
+      if (!checked.current && event !== 'SIGNED_OUT') return;
+      setIsAuthenticated(false);
+      navigate('/auth', { replace: true });
     });
 
     return () => {

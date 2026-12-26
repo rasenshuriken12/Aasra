@@ -5,6 +5,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 // Hooks
 import { useReadMode } from './hooks/useReadMode';
+import useSettings from './hooks/useSettings';
 
 // Components
 import Navbar from './components/Navbar';
@@ -28,20 +29,7 @@ import ProfilePage from './pages/ProfilePage';
 export default function App() {
   const location = useLocation();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [config, setConfig] = useState({
-    textSize: 'normal',
-    highContrast: false,
-    language: 'english',
-    readMode: false
-  });
-
-  // Enable text size scaling by directly altering HTML base size
-  useEffect(() => {
-    // If High Contrast is enabled, force minimum 24px (xl) size
-    const sizeMap = { normal: '16px', large: '20px', xl: '24px' };
-    const effectiveSize = config.highContrast ? '24px' : sizeMap[config.textSize];
-    document.documentElement.style.fontSize = effectiveSize;
-  }, [config.textSize, config.highContrast]);
+  const [config, setConfig] = useSettings();
 
   // Hook handles TTS functionality when Read Mode is active
   useReadMode(config.readMode);

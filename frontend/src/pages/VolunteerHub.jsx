@@ -4,6 +4,7 @@ import { Upload, CheckCircle, ShieldCheck, MapPin, Clock, Award, Star, AlertTria
 
 import { supabase } from '../lib/supabase';
 import AppNavbar from '../components/AppNavbar';
+import useSettings from '../hooks/useSettings';
 import { Settings as SettingsIcon } from 'lucide-react';
 
 const subtleJaliPattern = {
@@ -14,8 +15,7 @@ const VolunteerHub = () => {
   const navigate = useNavigate();
   const [isMenuOpen,setIsMenuOpen]=useState(false);
   const [isSettingsOpen,setIsSettingsOpen]=useState(false);
-  const [config,setConfig]=useState({textSize:'normal',highContrast:false,language:'english',readMode:false});
-  useEffect(()=>{const m={normal:'16px',large:'20px',xl:'24px'};document.documentElement.style.fontSize=config.highContrast?'24px':m[config.textSize];},[config]);
+  const [config,setConfig]=useSettings();
   const [verificationStatus, setVerificationStatus] = useState('pending'); // 'pending', 'uploaded', 'verified'
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);

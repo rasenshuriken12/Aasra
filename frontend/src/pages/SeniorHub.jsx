@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { supabase } from '../lib/supabase';
 import AppNavbar from '../components/AppNavbar';
+import useSettings from '../hooks/useSettings';
 import { Settings as SettingsIcon } from 'lucide-react';
 
 const subtleJaliPattern = {
@@ -24,10 +25,7 @@ const SeniorHub = () => {
   const [showFeedback, setShowFeedback] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [showProfile,setShowProfile]=useState(false);
-  const [vault,setVault]=useState(()=>JSON.parse(localStorage.getItem('aasra-vault')||'{}'));
-  const [config, setConfig] = useState({ textSize: 'normal', highContrast: false, language: 'english', readMode: false });
-  React.useEffect(() => { const m={normal:'16px',large:'20px',xl:'24px'}; document.documentElement.style.fontSize = config.highContrast ? '24px' : m[config.textSize]; }, [config]);
+  const [config, setConfig] = useSettings();
   const [selectedEmoji, setSelectedEmoji] = useState(null);
   const [isLocating, setIsLocating] = useState(false);
   const [locationError, setLocationError] = useState('');
@@ -385,7 +383,7 @@ const SeniorHub = () => {
     <div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] pb-32 font-inter relative overflow-hidden">
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
-      <AppNavbar onProfile={()=>setShowProfile(true)}/><div className="h-28"/>
+      <AppNavbar/><div className="h-28"/>
       <div className="max-w-5xl mx-auto px-6 pt-2 relative z-10"><h2 className="text-2xl md:text-3xl font-black font-poppins">{L.welcome}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}!` : '!'}</h2><p className="text-sm text-gray-500 mt-1">Namaste 🙏 How can Aasra help you today? Your comfort and safety matter to us.</p></div><div className="max-w-5xl mx-auto p-6 mt-6 relative z-10">
         {/* Wallet Component */}
         <div className="bg-white/60 backdrop-blur-3xl rounded-[2.5rem] p-10 shadow-xl shadow-[var(--color-primary-black)]/5 border border-white/50 mb-12">
@@ -619,7 +617,6 @@ const SeniorHub = () => {
       </button>
 
       
-      {showProfile&&(<div className="fixed inset-0 z-[200] bg-black/40 flex items-center justify-center p-4"><div className="bg-white rounded-3xl p-6 w-full max-w-md max-h-[90vh] overflow-y-auto"><div className="flex justify-between"><h3 className="text-xl font-black">My Profile</h3><button onClick={()=>setShowProfile(false)} className="text-2xl">×</button></div><p className="font-bold mt-4">{profile?.full_name||'Senior'}</p><p className="text-gray-500 text-sm">{user?.email||''}</p><h4 className="font-black mt-6 mb-3">Medical Vault</h4>{[['blood','Blood Group'],['diseases','Diseases'],['allergies','Allergies'],['doctor','Doctor'],['medicines','Regular Medicines']].map(([k,l])=><label key={k} className="block mb-3 text-sm font-bold">{l}<input className="w-full border rounded-xl px-3 py-2 mt-1" value={vault[k]||''} onChange={e=>{const n={...vault,[k]:e.target.value};setVault(n);localStorage.setItem('aasra-vault',JSON.stringify(n));}}/></label>)}</div></div>)}
       {/* Feedback Modal */}
       <AnimatePresence>
         {showFeedback && (

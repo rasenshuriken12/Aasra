@@ -22,11 +22,18 @@
   --base-size: 16px;
 }
 
-.high-contrast {
-  --color-gray-mid: #0A192F;
-  --color-gray-soft: #E2E8F0;
-  filter: contrast(1.2);
-}
+.high-contrast{--color-primary-white:#000;--color-primary-black:#fff;--color-gray-mid:#ffeb3b;--color-gray-soft:#ffeb3b;--color-gray-dark:#fff}
+html.high-contrast,body.high-contrast{background:#000!important;color:#fff!important}
+html.high-contrast body,html.high-contrast #root,html.high-contrast main,html.high-contrast footer{background:#000!important;color:#fff!important}
+html.high-contrast [class*="bg-white"],html.high-contrast [class*="bg-\[var(--color-primary-white)\]"],html.high-contrast [class*="bg-gray"],html.high-contrast [class*="backdrop-blur"]{background:#000!important;color:#fff!important;border-color:#ffeb3b!important}
+html.high-contrast h1,html.high-contrast h2,html.high-contrast h3,html.high-contrast h4,html.high-contrast p,html.high-contrast span,html.high-contrast label,html.high-contrast li{color:#fff!important}
+html.high-contrast a{color:#ffeb3b!important}
+html.high-contrast button{background:#ffeb3b!important;color:#000!important;border:2px solid #ffeb3b!important}
+html.high-contrast button *{color:#000!important}
+html.high-contrast input,html.high-contrast textarea,html.high-contrast select{background:#000!important;color:#ffeb3b!important;border:2px solid #ffeb3b!important}
+html.high-contrast input::placeholder,html.high-contrast textarea::placeholder{color:#fff!important;opacity:.8}
+html.high-contrast [class*="border"]{border-color:#ffeb3b!important}
+html.high-contrast svg{color:#ffeb3b!important}
 
 body {
   margin: 0;

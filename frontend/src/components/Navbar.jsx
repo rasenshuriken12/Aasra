@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useLocation } from 'react-router-dom';
-import {
-  Settings as SettingsIcon,
-  LogIn
-} from 'lucide-react';
+import { Settings as SettingsIcon, LogIn, LogOut, User, LayoutDashboard } from 'lucide-react';
+import { supabase } from '../lib/supabase';
 
 const Navbar = ({ activePage, setActivePage, openSettings }) => {
   const [scrolled, setScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [user, setUser] = useState(null);
+  useEffect(()=>{ supabase.auth.getSession().then(({data})=>setUser(data.session?.user||null)); const {data:{subscription}}=supabase.auth.onAuthStateChange((_e,s)=>setUser(s?.user||null)); return ()=>subscription.unsubscribe(); },[]);
+  const signOut=async()=>{ await supabase.auth.signOut(); setUser(null); setIsMenuOpen(false); navigate('/'); };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
@@ -72,12 +73,12 @@ const Navbar = ({ activePage, setActivePage, openSettings }) => {
             >
               <SettingsIcon size={14} /> Settings
             </button>
-            <button
-              onClick={() => navigate('/auth')}
-              className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-[10px] font-bold uppercase tracking-widest rounded-full hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all font-instrument border border-white/10"
-            >
-              Sign In
-            </button>
+            {user ? (<>
+              <button onClick={() => navigate('/dashboard')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary-black)] hover:text-[var(--color-accent-orange)] px-2"><LayoutDashboard size={14}/> Dashboard</button>
+              <button onClick={() => navigate('/profile')} className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--color-primary-black)] hover:text-[var(--color-accent-orange)] px-2"><User size={14}/> Profile</button>
+              <button onClick={signOut} className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-[10px] font-bold uppercase tracking-widest rounded-full border border-white/10"><LogOut size={14}/> Sign Out</button>
+            </>) : (
+            <button onClick={() => navigate('/auth')} className="flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-[10px] font-bold uppercase tracking-widest rounded-full hover:shadow-lg hover:scale-[1.02] active:scale-[0.98] transition-all font-instrument border border-white/10">Sign In</button>)}
           </div>
 
           <button
@@ -115,12 +116,12 @@ const Navbar = ({ activePage, setActivePage, openSettings }) => {
                 >
                   <SettingsIcon size={16} /> Settings
                 </button>
-                <button 
-                  onClick={() => { navigate('/auth'); setIsMenuOpen(false); }}
-                  className="w-full py-5 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-xs font-bold uppercase tracking-[0.2em] rounded-full shadow-lg flex items-center justify-center gap-3 cursor-pointer"
-                >
-                  <LogIn size={20} /> Sign In
-                </button>
+                {user ? (<>
+                  <button onClick={() => handleNavClick('/dashboard')} className="text-sm font-bold uppercase tracking-widest text-[var(--color-primary-black)]">Dashboard</button>
+                  <button onClick={() => handleNavClick('/profile')} className="text-sm font-bold uppercase tracking-widest text-[var(--color-primary-black)]">Profile</button>
+                  <button onClick={signOut} className="w-full py-5 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-xs font-bold uppercase tracking-[0.2em] rounded-full shadow-lg flex items-center justify-center gap-3 cursor-pointer"><LogOut size={20}/> Sign Out</button>
+                </>) : (
+                <button onClick={() => { navigate('/auth'); setIsMenuOpen(false); }} className="w-full py-5 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-[var(--color-primary-white)] text-xs font-bold uppercase tracking-[0.2em] rounded-full shadow-lg flex items-center justify-center gap-3 cursor-pointer"><LogIn size={20}/> Sign In</button>)}
               </div>
             </motion.div>
           )}

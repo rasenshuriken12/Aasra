@@ -3,12 +3,12 @@ import {useNavigate,useLocation} from 'react-router-dom';
 import {Settings,User,LogOut,Menu,X} from 'lucide-react';
 import {supabase} from '../lib/supabase';
 import SettingsModal from './SettingsModal';
+import useSettings from '../hooks/useSettings';
 const LINKS=[['Home','/'],['Dashboard','/dashboard'],['Medicines','/medicine'],['Happy Hours','/happy-hours'],['Contacts','/emergency-contacts']];
-export default function AppNavbar({onProfile}){
+export default function AppNavbar(){
  const navigate=useNavigate();const {pathname}=useLocation();
  const [open,setOpen]=useState(false);const [settings,setSettings]=useState(false);
- const [config,setConfig]=useState({textSize:'normal',highContrast:false,language:'english',readMode:false});
- React.useEffect(()=>{const m={normal:'16px',large:'20px',xl:'24px'};document.documentElement.style.fontSize=config.highContrast?'24px':m[config.textSize];},[config]);
+ const [config,setConfig]=useSettings();
  const go=p=>{navigate(p);setOpen(false);};
  const signOut=async()=>{await supabase.auth.signOut();navigate('/');};
  return(<>
@@ -20,7 +20,7 @@ export default function AppNavbar({onProfile}){
     </div>
     <div className="flex items-center gap-1 shrink-0">
      <button title="Settings" onClick={()=>setSettings(true)} className="w-10 h-10 rounded-full flex items-center justify-center hover:bg-white text-[var(--color-primary-black)]"><Settings size={18}/></button>
-     <button title="Profile" onClick={()=>go('/profile')} className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white flex items-center justify-center"><User size={18}/></button>}
+     <button title="Profile" onClick={()=>go('/profile')} className="w-10 h-10 rounded-full bg-gradient-to-r from-[var(--color-accent-orange)] to-[var(--color-accent-saffron)] text-white flex items-center justify-center"><User size={18}/></button>
      <button title="Sign Out" onClick={signOut} className="hidden md:flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[var(--color-primary-black)] to-[#1E293B] text-white text-[10px] font-bold uppercase tracking-widest rounded-full"><LogOut size={14}/>Sign Out</button>
      <button title="Menu" onClick={()=>setOpen(!open)} className="lg:hidden w-10 h-10 rounded-full flex items-center justify-center">{open?<X size={22}/>:<Menu size={22}/>}</button>
     </div>
@@ -35,10 +35,10 @@ export default function AppNavbar({onProfile}){
   <SettingsModal isOpen={settings} onClose={()=>setSettings(false)} config={config} setConfig={setConfig}/>
  </>);
 }
-export function PageShell({title,subtitle,children,onProfile}){
+export function PageShell({title,subtitle,children}){
  return(<div className="min-h-screen bg-[var(--color-primary-white)] text-[var(--color-primary-black)] font-inter relative overflow-hidden pb-20">
   <div className="absolute inset-0 pointer-events-none opacity-50" style={{backgroundImage:`url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20L0 0h40L20 20zM0 40h40L20 20 0 40z' fill='%23FF7043' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E")`}}/>
-  <AppNavbar onProfile={onProfile}/>
+  <AppNavbar/>
   <div className="h-32"/>
   <main className="max-w-5xl mx-auto px-4 sm:px-6 relative z-10">
    <h1 className="text-3xl md:text-4xl font-black font-poppins tracking-tight">{title}</h1>

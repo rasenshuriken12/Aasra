@@ -28,6 +28,24 @@ const AuthPage = () => {
       ? 'Sign in to start helping your community.'
       : 'Please sign in to continue.';
 
+
+  const routeAfterAuth = async (user) => {
+    if (!user) return;
+    const { data: profile } = await supabase.from('profiles').select('role, full_name, location_data').eq('id', user.id).maybeSingle();
+    const onboarded = profile && profile.full_name && profile.location_data && Object.keys(profile.location_data).length > 0;
+    if (!onboarded) { navigate(`/onboarding?role=${role}`, { replace: true }); return; }
+    navigate(profile.role === 'volunteer' ? '/volunteer-hub' : '/dashboard', { replace: true });
+  };
+
+  // Already signed in (e.g. returning from Google OAuth): route by profile, don't show sign-in again
+  useEffect(() => {
+    let alive = true;
+    supabase.auth.getSession().then(({ data }) => { if (alive && data.session?.user) routeAfterAuth(data.session.user); });
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_e, s) => { if (alive && s?.user) routeAfterAuth(s.user); });
+    return () => { alive = false; subscription.unsubscribe(); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleSendOTP = async (e) => {
     e.preventDefault();
     if (phone.length < 10) return;
@@ -63,8 +81,7 @@ const AuthPage = () => {
       const { data, error } = await supabase.auth.verifyOtp({ phone: formattedPhone, token: otp, type: 'sms' });
       if (error) throw error;
 
-      // If success, user is logged in
-      navigate(`/onboarding?role=${role}`);
+      await routeAfterAuth(data.user);
     } catch (error) {
       console.error('OTP Verification Error:', error.message);
       alert(error.message);
@@ -78,7 +95,7 @@ const AuthPage = () => {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: 'google',
         options: {
-          redirectTo: `${window.location.origin}/onboarding?role=${role}`,
+          redirectTo: `${window.location.origin}/auth?role=${role}`,
           queryParams: {
             access_type: 'offline',
             prompt: 'consent',
