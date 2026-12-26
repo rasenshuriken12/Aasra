@@ -122,17 +122,32 @@ const SeniorHub = () => {
 
   const handleVoiceHelp = () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SR) { alert('Voice help not supported in this browser. Please use Chrome.'); return; }
-    const rec = new SR(); rec.lang = config.language==='hindi'?'hi-IN':config.language==='marathi'?'mr-IN':'en-IN';
+    if (!SR) { alert('Voice help not supported. Please use Chrome.'); return; }
+    const rec = new SR();
+    rec.lang = config.language==='hindi'?'hi-IN':config.language==='marathi'?'mr-IN':'en-IN';
+    rec.continuous = true; rec.interimResults = true;
+    let finalText = '';
     rec.onresult = (e) => {
-      const said = e.results[0][0].transcript.toLowerCase(); alert('You said: '+said);
+      for (let i=e.resultIndex;i<e.results.length;i++) if (e.results[i].isFinal) finalText += e.results[i][0].transcript + ' ';
+    };
+    rec.onerror = () => {};
+    rec.onend = () => {
+      const said = finalText.trim().toLowerCase(); if (!said) return;
       const helpMap = [['medicine','medicine'],['dawai','medicine'],['doctor','doctor'],['walk','walking'],['company','companionship'],['saath','companionship'],['phone','tech'],['mobile','tech'],['repair','maintenance'],['event','events']];
       const found = helpMap.find(([k])=>said.includes(k));
       const hourMatch = said.match(/(\d{1,2})/);
-      setBooking(prev=>({ ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('evening')||said.includes('shaam')||said.includes('pm')?'PM':'AM', helpRequests:[{type:found?found[1]:'others', description:said}] }));
+      setBooking(prev=>{
+        const oldDesc = prev.helpRequests[0]?.description || '';
+        const merged = oldDesc && !oldDesc.includes(said) ? oldDesc + ' ' + said : said;
+        return { ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('evening')||said.includes('shaam')||said.includes('pm')?'PM':prev.timePeriod, helpRequests:[{type:found?found[1]:(prev.helpRequests[0]?.type||'others'), description:merged}] };
+      });
+      alert('Added: '+said);
     };
-    rec.start(); alert('Listening... say e.g. "tomorrow 5 pm medicine help"');
+    rec.start();
+    alert('Listening... speak full sentence, pause when done. Tap Voice Help again to add more — previous text will be kept.');
+    setTimeout(()=>{ try{rec.stop();}catch(e){} }, 15000);
   };
+
   const handleSOS = async () => {
     alert("SOS ALERT ACTIVATED!\nNotifying your emergency contacts and Aasra support team immediately.");
     if (user) {
