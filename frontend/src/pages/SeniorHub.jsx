@@ -34,6 +34,9 @@ const SeniorHub = () => {
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState(null);
   const [credits, setCredits] = useState(5);
+  const [myBookings,setMyBookings]=useState([]);
+  const [contacts,setContacts]=useState(()=>JSON.parse(localStorage.getItem('aasra-contacts')||'[]'));
+  const [meds,setMeds]=useState(()=>JSON.parse(localStorage.getItem('aasra-meds')||'[]'));
   const [isLoading, setIsLoading] = useState(false);
 
   // Help options with icons
@@ -73,7 +76,7 @@ const SeniorHub = () => {
 
         const { count } = await supabase.from('service_requests').select('*', { count: 'exact', head: true }).eq('user_id', user.id);
         const used = Math.min(5, count || 0);
-        setCredits(5 - used);
+        setCredits(5 - used); const {data:bk}=await supabase.from('service_requests').select('*').eq('user_id',user.id).order('created_at',{ascending:false}); if(bk) setMyBookings(bk);
       }
     };
     fetchUserData();
@@ -117,6 +120,19 @@ const SeniorHub = () => {
   const totalSessions = 5;
   const usedSessions = totalSessions - credits;
 
+  const handleVoiceHelp = () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { alert('Voice help not supported in this browser. Please use Chrome.'); return; }
+    const rec = new SR(); rec.lang = config.language==='hindi'?'hi-IN':config.language==='marathi'?'mr-IN':'en-IN';
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript.toLowerCase(); alert('You said: '+said);
+      const helpMap = [['medicine','medicine'],['dawai','medicine'],['doctor','doctor'],['walk','walking'],['company','companionship'],['saath','companionship'],['phone','tech'],['mobile','tech'],['repair','maintenance'],['event','events']];
+      const found = helpMap.find(([k])=>said.includes(k));
+      const hourMatch = said.match(/(\d{1,2})/);
+      setBooking(prev=>({ ...prev, date: said.includes('tomorrow')||said.includes('kal') ? new Date(Date.now()+86400000).toISOString().split('T')[0] : prev.date || today, timeHour: hourMatch?String(Math.min(12,parseInt(hourMatch[1]))):prev.timeHour, timePeriod: said.includes('evening')||said.includes('shaam')||said.includes('pm')?'PM':'AM', helpRequests:[{type:found?found[1]:'others', description:said}] }));
+    };
+    rec.start(); alert('Listening... say e.g. "tomorrow 5 pm medicine help"');
+  };
   const handleSOS = async () => {
     alert("SOS ALERT ACTIVATED!\nNotifying your emergency contacts and Aasra support team immediately.");
     if (user) {
@@ -568,6 +584,13 @@ const SeniorHub = () => {
         </div>
       </div>
 
+      <div className="max-w-5xl mx-auto px-6 pb-10 grid md:grid-cols-2 gap-6 relative z-10">
+        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">📅 My Bookings</h3>{myBookings.length?myBookings.slice(0,5).map(b=><div key={b.id} className="py-3 border-b last:border-0"><p className="font-bold capitalize">{b.service_type} — {b.status}</p><p className="text-sm text-gray-500">{b.scheduled_at?new Date(b.scheduled_at).toLocaleString():''} {b.description||''}</p></div>):<p className="text-gray-500">No bookings yet.</p>}</section>
+        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">📞 Emergency Contacts</h3>{contacts.map((c,i)=><div key={i} className="flex justify-between py-2"><span className="font-bold">{c.name}</span><a className="text-orange-600 font-bold" href={`tel:${c.phone}`}>Call {c.phone}</a></div>)}<button className="mt-3 px-5 py-3 bg-black text-white rounded-full text-xs font-bold uppercase" onClick={()=>{const name=prompt('Contact name');const phone=prompt('Phone number');if(name&&phone){const n=[...contacts,{name,phone}];setContacts(n);localStorage.setItem('aasra-contacts',JSON.stringify(n));}}}>Add Contact</button></section>
+        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">💊 Medicine Reminder</h3>{meds.map((m,i)=><div key={i} className="flex justify-between py-2"><span className="font-bold">{m.name} — {m.time}</span><button className="text-green-600 font-bold" onClick={()=>alert('Marked taken ✓')}>Taken</button></div>)}<button className="mt-3 px-5 py-3 bg-black text-white rounded-full text-xs font-bold uppercase" onClick={()=>{const name=prompt('Medicine name');const time=prompt('Time e.g. 9 AM');if(name&&time){const n=[...meds,{name,time}];setMeds(n);localStorage.setItem('aasra-meds',JSON.stringify(n));}}}>Add Medicine</button></section>
+        <section className="bg-white rounded-3xl p-6 shadow-sm border"><h3 className="text-xl font-black mb-4">🎉 Community Events</h3>{[['Morning Yoga','Daily 7 AM • Garden'],['Bhajan Evening','Sunday 5 PM • Community Hall'],['Free Health Camp','Last Saturday • Clinic']].map(([t,s])=><div key={t} className="py-3 border-b last:border-0"><p className="font-bold">{t}</p><p className="text-sm text-gray-500">{s}</p></div>)}</section>
+      </div>
+      <button onClick={handleVoiceHelp} className="fixed bottom-8 left-8 z-40 px-6 py-4 bg-black text-white rounded-full font-bold shadow-xl">🎤 Voice Help</button>
       {/* SOS Button */}
       <button
         onClick={handleSOS}
