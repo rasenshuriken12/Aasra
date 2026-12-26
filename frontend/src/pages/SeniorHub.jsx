@@ -233,61 +233,14 @@ const SeniorHub = () => {
     return Math.min(value, 6);
   };
 
-  const loadRazorpayScript = () => {
-    return new Promise((resolve, reject) => {
-      if (document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]')) {
-        resolve(true);
-        return;
-      }
-
-      const script = document.createElement('script');
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.onload = () => resolve(true);
-      script.onerror = () => reject(new Error('Failed to load Razorpay checkout script.'));
-      document.body.appendChild(script);
-    });
-  };
-
   const openRazorpayCheckout = async (requestId, amountInPaise, description) => {
-    const razorpayKey = import.meta.env.VITE_RAZORPAY_KEY_ID;
-    if (!razorpayKey) {
-      throw new Error('Missing Razorpay publishable key. Please set VITE_RAZORPAY_KEY_ID in .env.local');
-    }
-
-    const loaded = await loadRazorpayScript();
-    if (!loaded) {
-      throw new Error('Unable to load Razorpay checkout.');
-    }
-
-    return new Promise((resolve, reject) => {
-      const options = {
-        key: razorpayKey,
-        amount: amountInPaise,
-        currency: 'INR',
-        name: 'Aasra Care',
-        description,
-        notes: {
-          booking_request_id: requestId || 'unknown'
-        },
-        handler: function (response) {
-          resolve(response);
-        },
-        modal: {
-          escape: true,
-          ondismiss: function () {
-            reject(new Error('Payment was cancelled.'));
-          }
-        },
-        prefill: {
-          name: profile?.full_name || '',
-          email: user?.email || '',
-          contact: profile?.phone_number || ''
-        }
-      };
-
-      const paymentObject = new window.Razorpay(options);
-      paymentObject.open();
-    });
+    const amount = (amountInPaise / 100).toFixed(0);
+    const choice = window.prompt(`Demo Payment — ₹${amount}\n${description}\n\nChoose payment option:\n1 = UPI\n2 = Card\n3 = Net Banking\n4 = Cash on Service\n\nEnter 1-4 (demo only, no real payment)`, '1');
+    if (!choice) throw new Error('Payment cancelled');
+    const methods = { '1': 'UPI', '2': 'Card', '3': 'Net Banking', '4': 'Cash on Service' };
+    const method = methods[choice.trim()] || 'UPI';
+    alert(`✅ Demo payment successful via ${method} — ₹${amount}\nBooking confirmed. No real money was charged.`);
+    return { method, amount };
   };
 
   const handleBookingSubmit = async (e) => {
@@ -350,7 +303,7 @@ const SeniorHub = () => {
       const amountInPaise = calculateTotalHours() * 100 * 100;
       const paymentDescription = `Aasra service booking for ${booking.durationValue} ${booking.durationUnit}`;
 
-      alert('✅ Booking requested successfully. You will now be redirected to Razorpay to complete payment.');
+      alert('✅ Booking requested successfully. Choose a payment option to complete demo payment.');
       await openRazorpayCheckout(requestId, amountInPaise, paymentDescription);
       alert('✅ Payment complete! Your booking is confirmed.');
 
