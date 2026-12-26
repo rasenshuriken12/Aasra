@@ -386,8 +386,42 @@ const SeniorHub = () => {
       <div className="absolute inset-0 pointer-events-none mix-blend-multiply opacity-50" style={subtleJaliPattern}></div>
 
       <AppNavbar onProfile={()=>setShowProfile(true)}/><div className="h-28"/>
+      <div className="max-w-5xl mx-auto px-6 pt-2 relative z-10"><h2 className="text-2xl md:text-3xl font-black font-poppins">{L.welcome}{profile?.full_name ? `, ${profile.full_name.split(' ')[0]}!` : '!'}</h2><p className="text-sm text-gray-500 mt-1">Namaste 🙏 How can Aasra help you today? Your comfort and safety matter to us.</p></div><div className="max-w-5xl mx-auto p-6 mt-6 relative z-10">
+        {/* Wallet Component */}
+        <div className="bg-white/60 backdrop-blur-3xl rounded-[2.5rem] p-10 shadow-xl shadow-[var(--color-primary-black)]/5 border border-white/50 mb-12">
+          <h2 className="text-2xl font-black mb-2 flex items-center gap-3 text-[var(--color-primary-black)] font-poppins">
+            <Coffee className="text-[var(--color-accent-orange)]" size={28} strokeWidth={2.5} />
+            Session Wallet
+          </h2>
+          <p className="text-sm font-medium text-[var(--color-gray-mid)] mb-8">You have {totalSessions - usedSessions} free sessions remaining this month.</p>
+          <div className="flex flex-wrap gap-4">
+            {[...Array(totalSessions)].map((_, i) => (
+              <div key={i} className={`flex-1 min-w-[60px] h-20 rounded-2xl flex items-center justify-center border-2 transition-all ${i < usedSessions ? 'bg-[var(--color-accent-orange)]/10 border-[var(--color-accent-orange)]/30 text-[var(--color-accent-orange)]' : 'bg-white border-[var(--color-gray-soft)] text-[var(--color-gray-soft)] shadow-sm'}`}>
+                {i < usedSessions ? <Star size={32} fill="currentColor" /> : <Star size={24} />}
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Booking Form */}
+        <div className="bg-white/60 backdrop-blur-3xl rounded-[2.5rem] p-10 shadow-xl shadow-[var(--color-primary-black)]/5 border border-white/50 relative overflow-hidden">
+          <h2 className="text-3xl font-black mb-8 text-[var(--color-primary-black)] font-poppins">{L.request}</h2>
+
+          <form onSubmit={handleBookingSubmit} className="space-y-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {/* Date Picker */}
+              <div className="space-y-2">
+                <label className="text-sm font-bold uppercase tracking-widest text-[var(--color-gray-mid)] ml-2">Select Date</label>
+                <div className="relative">
+                  <CalendarIcon className="absolute left-3 sm:left-5 top-1/2 transform -translate-y-1/2 text-[var(--color-gray-mid)]" size={18} />
+                  <input
+                    type="date"
+                    required
+                    min={today}
+                    max={maxDate}
+                    value={booking.date}
+                    onChange={(e) => setBooking({ ...booking, date: e.target.value })}
                     className="w-full pl-10 sm:pl-14 pr-4 sm:pr-6 py-3 sm:py-4 rounded-2xl bg-white border border-[var(--color-gray-soft)] text-sm sm:text-lg font-medium text-[var(--color-primary-black)] outline-none focus:border-[var(--color-accent-orange)] focus:ring-2 focus:ring-[var(--color-accent-orange)]/20 shadow-sm appearance-none cursor-pointer"
-                  />
                 </div>
                 <p className="text-xs text-gray-500 ml-2">Available from today onwards</p>
               </div>
